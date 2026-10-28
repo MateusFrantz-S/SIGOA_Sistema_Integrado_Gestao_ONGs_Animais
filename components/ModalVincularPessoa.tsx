@@ -12,14 +12,16 @@ type Pessoa = { id: string; nome: string; cargos: string }
 type AnimalInfo = { id: string; nome: string; castrado: boolean; data_nascimento_estimada: string | null; data_castracao_prevista?: string | null }
 
 export default function ModalVincularPessoa({
-  animal, adocaoId, pessoasAdotantes, aoFechar,
-}: { animal: AnimalInfo; adocaoId: string; pessoasAdotantes: Pessoa[]; aoFechar: () => void }) {
+  animal, adocaoId, etapaAtual, pessoasAdotantes, aoFechar,
+}: { animal: AnimalInfo; adocaoId: string; etapaAtual: string; pessoasAdotantes: Pessoa[]; aoFechar: () => void }) {
   const router = useRouter()
   const supabase = createClient()
   const [pessoaId, setPessoaId] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
+  // animal em tratamento clínico (ou já adotado) mantém a etapa; só recebe o adotante
+  const manterEtapa = etapaAtual === 'em_tratamento_clinico' || etapaAtual === 'adotado'
   const previsao = animal.data_castracao_prevista || calcularDataCastracao(animal.data_nascimento_estimada)
   const br = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR')
 
@@ -29,7 +31,7 @@ export default function ModalVincularPessoa({
 
     const { data: atualizadas, error } = await supabase
       .from('adocoes')
-      .update({ pessoa_id: pessoaId, etapa: 'em_processo_adocao' })
+      .update({ pessoa_id: pessoaId, etapa: manterEtapa ? etapaAtual : 'em_processo_adocao' })
       .eq('id', adocaoId)
       .select('id')
 

@@ -2,15 +2,20 @@
 // Kanban arrastável: ao soltar um cartão em outra coluna, atualiza
 // tratamentos.etapa no Supabase na hora (sem precisar salvar depois).
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
+import { useKanbanDrag } from './useKanbanDrag'
+import ModalVincularPessoa from './ModalVincularPessoa'
+import { sincronizarAdocaoComClinico } from '@/utils/sincronizarAdocao'
 
 type Tratamento = {
   id: string
   etapa: string
-  animais: { id: string; nome: string; especie: string; raca: string | null; descricao: string | null } | null
+  animais: { id: string; nome: string; especie: string; raca: string | null; descricao: string | null; castrado: boolean; data_nascimento_estimada: string | null; data_castracao_prevista: string | null } | null
 }
+type AdocaoInfo = { id: string; etapa: string; pessoaNome: string | null }
+type Pessoa = { id: string; nome: string; cargos: string }
 
 const colunas = [
   { chave: 'triagem', titulo: 'Triagem' },
@@ -21,21 +26,34 @@ const colunas = [
 const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }
 const especieCor: Record<string, string> = { Gato: 'pink', Cachorro: 'cyan' }
 
-export default function KanbanClinico({ tratamentos }: { tratamentos: Tratamento[] }) {
+export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorAnimal, pessoasAdotantes }: { tratamentos: Tratamento[]; adocaoPorAnimal: Record<string, AdocaoInfo>; pessoasAdotantes: Pessoa[] }) {
   const router = useRouter()
   const supabase = createClient()
 
+  const [tratamentos, setTratamentos] = useState<Tratamento[]>(tratamentosProp)
+  useEffect(() => { setTratamentos(tratamentosProp) }, [tratamentosProp])
   const [erro, setErro] = useState<string | null>(null)
-  const arrastando = useRef<string | null>(null)
+  const [vinculando, setVinculando] = useState<Tratamento | null>(null)
 
   async function moverPara(tratamentoId: string, novaEtapa: string) {
     if (!tratamentoId) return
+    const anterior = tratamentos
+    // move o cartão na tela na hora (otimista); desfaz se o banco recusar
+    setTratamentos((lista) => lista.map((t) => (t.id === tratamentoId ? { ...t, etapa: novaEtapa } : t)))
     const { data, error } = await supabase.from('tratamentos').update({ etapa: novaEtapa }).eq('id', tratamentoId).select('id')
-    if (error) setErro(error.message)
-    else if (!data || data.length === 0) setErro('O banco não gravou a mudança (falta permissão de UPDATE em tratamentos).')
-    else setErro(null)
+    if (error || !data || data.length === 0) {
+      setTratamentos(anterior)
+      setErro(error ? `Erro do banco: ${error.message}` : 'O banco não gravou a mudança (falta permissão de UPDATE em tratamentos).')
+      return
+    }
+    // reflete a mudança no kanban de Adoções
+    const animalId = tratamentos.find((t) => t.id === tratamentoId)?.animais?.id
+    const erroSync = animalId ? await sincronizarAdocaoComClinico(supabase, animalId) : null
+    setErro(erroSync ? `Tratamento atualizado, mas não foi possível atualizar Adoções: ${erroSync}` : null)
     router.refresh()
   }
+
+  const iniciarArraste = useKanbanDrag(moverPara)
 
   return (
     <>
@@ -46,16 +64,8 @@ export default function KanbanClinico({ tratamentos }: { tratamentos: Tratamento
         return (
           <div
             className="kanban-col"
+            data-col={col.chave}
             key={col.chave}
-            onDragEnter={(e) => e.preventDefault()}
-            onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; e.currentTarget.classList.add('drag-over') }}
-            onDragLeave={(e) => e.currentTarget.classList.remove('drag-over')}
-            onDrop={(e) => {
-              e.preventDefault()
-              e.currentTarget.classList.remove('drag-over')
-              const id = e.dataTransfer.getData('text/plain') || arrastando.current || ''
-              moverPara(id, col.chave)
-            }}
           >
             <div className="kanban-col-header">
               <h3>{col.titulo}</h3>
@@ -68,11 +78,10 @@ export default function KanbanClinico({ tratamentos }: { tratamentos: Tratamento
                 <div
                   className="animal-card kanban-card"
                   key={t.id}
-                  draggable
-                  onDragStart={(e) => { arrastando.current = t.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.id) }}
-                  onDragEnd={() => { arrastando.current = null }}
+                  onPointerDown={(e) => iniciarArraste(e, t.id)}
                 >
                   <div className="top-row">
+                    <span className="drag-handle" title="Arraste para mover">⠿</span>
                     <div className="avatar">{especieIcone[a.especie] || '🐾'}</div>
                     <span className={`badge ${especieCor[a.especie] || 'purple'}`}>{a.especie}</span>
                   </div>
@@ -81,6 +90,14 @@ export default function KanbanClinico({ tratamentos }: { tratamentos: Tratamento
                   <select className="mover-select" value={t.etapa} onChange={(e) => moverPara(t.id, e.target.value)} aria-label="Mover para">
                     {colunas.map((c) => <option key={c.chave} value={c.chave}>{c.titulo}</option>)}
                   </select>
+                  {adocaoPorAnimal[a.id]?.pessoaNome && (
+                    <div className="badge-row"><span className="badge cyan">Adotante: {adocaoPorAnimal[a.id].pessoaNome}</span></div>
+                  )}
+                  {adocaoPorAnimal[a.id] && (
+                    <button type="button" className="link-pessoa-btn" onClick={() => setVinculando(t)}>
+                      {adocaoPorAnimal[a.id].pessoaNome ? 'Trocar adotante' : '+ Vincular adotante'}
+                    </button>
+                  )}
                 </div>
               )
             })}
@@ -88,6 +105,15 @@ export default function KanbanClinico({ tratamentos }: { tratamentos: Tratamento
         )
       })}
     </div>
+    {vinculando?.animais && adocaoPorAnimal[vinculando.animais.id] && (
+      <ModalVincularPessoa
+        animal={vinculando.animais}
+        adocaoId={adocaoPorAnimal[vinculando.animais.id].id}
+        etapaAtual={vinculando.etapa !== 'concluido' ? 'em_tratamento_clinico' : adocaoPorAnimal[vinculando.animais.id].etapa}
+        pessoasAdotantes={pessoasAdotantes}
+        aoFechar={() => setVinculando(null)}
+      />
+    )}
     </>
   )
 }

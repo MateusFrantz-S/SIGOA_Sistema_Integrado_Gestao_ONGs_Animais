@@ -1,10 +1,11 @@
-// Local no projeto: components/IniciarTratamentoForm.tsx (arquivo novo)
+// Local no projeto: components/IniciarTratamentoForm.tsx (SUBSTITUA o arquivo existente)
 // "Abre" um tratamento para um animal que ainda não tem nenhum em
 // andamento — é o que faz o animal aparecer no kanban clínico.
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
+import { sincronizarAdocaoComClinico } from '@/utils/sincronizarAdocao'
 
 type Animal = { id: string; nome: string }
 
@@ -21,8 +22,10 @@ export default function IniciarTratamentoForm({ animaisSemTratamento }: { animai
     if (!animalId || !tipo.trim()) { setErro('Selecione o animal e informe o tipo de tratamento.'); return }
     setSalvando(true); setErro(null)
     const { error } = await supabase.from('tratamentos').insert({ animal_id: animalId, tipo_tratamento: tipo, etapa: 'triagem' })
+    if (error) { setSalvando(false); setErro(error.message); return }
+    const erroSync = await sincronizarAdocaoComClinico(supabase, animalId)
     setSalvando(false)
-    if (error) { setErro(error.message); return }
+    if (erroSync) setErro(`Tratamento criado, mas não foi possível atualizar Adoções: ${erroSync}`)
     setAnimalId(''); setTipo('')
     router.refresh()
   }

@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import { calcularDataCastracao } from '@/utils/castracao'
+import HistoricoMedico, { RegistroMedico } from './HistoricoMedico'
 
 export type Tipo = { id: string; nome: string; categoria: string; especie_restricao: string | null; usa_status: boolean }
 export type StatusOpcao = { id: string; nome: string }
@@ -24,10 +25,10 @@ const categorias = [
 ]
 
 export default function NovoAnimalForm({
-  tipos, statusOpcoes, animal, condicoesIniciais, aoConcluir,
+  tipos, statusOpcoes, animal, condicoesIniciais, historicoInicial, aoConcluir,
 }: {
   tipos: Tipo[]; statusOpcoes: StatusOpcao[]
-  animal?: AnimalEdit; condicoesIniciais?: CondicaoItem[]; aoConcluir?: () => void
+  animal?: AnimalEdit; condicoesIniciais?: CondicaoItem[]; historicoInicial?: RegistroMedico[]; aoConcluir?: () => void
 }) {
   const router = useRouter()
   const supabase = createClient()
@@ -47,6 +48,8 @@ export default function NovoAnimalForm({
   const [condicoes, setCondicoes] = useState<CondicaoItem[]>(condicoesIniciais ?? [])
   const [tiposLocal, setTiposLocal] = useState<Tipo[]>(tipos)
   const [novoTipo, setNovoTipo] = useState<{ nome: string; categoria: string; usa_status: boolean } | null>(null)
+  const [rascunhoHistorico, setRascunhoHistorico] = useState<RegistroMedico[]>([])
+  const [chaveHistorico, setChaveHistorico] = useState(0)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -110,6 +113,12 @@ export default function NovoAnimalForm({
       const { data, error } = await supabase.from('animais').insert(dados).select().single()
       if (error || !data) { setSalvando(false); setErro(error?.message ?? 'Erro ao salvar.'); return }
       animalId = data.id
+      if (rascunhoHistorico.length > 0) {
+        const { error: eh } = await supabase.from('historico_medico').insert(
+          rascunhoHistorico.map((r) => ({ animal_id: data.id, data_registro: r.data_registro, tipo: r.tipo, descricao: r.descricao, veterinario: r.veterinario }))
+        )
+        if (eh) { setSalvando(false); setErro('Animal salvo, mas o histórico médico não foi gravado: ' + eh.message); router.refresh(); return }
+      }
     }
 
     // Sincroniza as doenças/deficiências
@@ -134,6 +143,7 @@ export default function NovoAnimalForm({
     if (!editando) {
       setForm({ nome: '', especie: 'Gato', raca: '', cor: '', data_nascimento_estimada: '', data_resgate: '', local_resgate: '', descricao: '', castrado: false, data_castracao_realizada: '' })
       setCondicoes([]); setPrevista(calcularDataCastracao(null)); setPrevistaManual(false)
+      setRascunhoHistorico([]); setChaveHistorico((k) => k + 1)
     }
     router.refresh()
     aoConcluir?.()
@@ -222,6 +232,10 @@ export default function NovoAnimalForm({
               <button type="button" className="btn ghost small" onClick={() => setNovoTipo(null)}>Cancelar</button>
             </div>
           )}
+        </div>
+        <div className="field full">
+          <label>Histórico médico</label>
+          <HistoricoMedico key={chaveHistorico} animalId={animal?.id} itensIniciais={historicoInicial} aoMudarRascunho={setRascunhoHistorico} />
         </div>
       </div>
       <button className="btn" type="submit" disabled={salvando}>{salvando ? 'Salvando...' : editando ? 'Salvar alterações' : 'Salvar cadastro'}</button>

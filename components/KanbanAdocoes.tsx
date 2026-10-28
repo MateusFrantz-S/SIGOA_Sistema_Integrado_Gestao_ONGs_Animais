@@ -1,8 +1,9 @@
 // Local no projeto: components/KanbanAdocoes.tsx (SUBSTITUA o arquivo existente)
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
+import { useKanbanDrag } from './useKanbanDrag'
 import ModalVincularPessoa from './ModalVincularPessoa'
 
 type Adocao = {
@@ -23,22 +24,30 @@ const colunas = [
 const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }
 const especieCor: Record<string, string> = { Gato: 'pink', Cachorro: 'cyan' }
 
-export default function KanbanAdocoes({ adocoes, pessoasAdotantes }: { adocoes: Adocao[]; pessoasAdotantes: Pessoa[] }) {
+export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }: { adocoes: Adocao[]; pessoasAdotantes: Pessoa[] }) {
   const router = useRouter()
   const supabase = createClient()
   const [modalAberto, setModalAberto] = useState<Adocao | null>(null)
 
+  const [adocoes, setAdocoes] = useState<Adocao[]>(adocoesProp)
+  useEffect(() => { setAdocoes(adocoesProp) }, [adocoesProp])
   const [erro, setErro] = useState<string | null>(null)
-  const arrastando = useRef<string | null>(null)
 
   async function moverPara(adocaoId: string, novaEtapa: string) {
     if (!adocaoId) return
+    const anterior = adocoes
+    setAdocoes((lista) => lista.map((x) => (x.id === adocaoId ? { ...x, etapa: novaEtapa } : x)))
     const { data, error } = await supabase.from('adocoes').update({ etapa: novaEtapa }).eq('id', adocaoId).select('id')
-    if (error) setErro(error.message)
-    else if (!data || data.length === 0) setErro('O banco não gravou a mudança (falta permissão de UPDATE em adocoes).')
-    else setErro(null)
+    if (error || !data || data.length === 0) {
+      setAdocoes(anterior)
+      setErro(error ? `Erro do banco: ${error.message}` : 'O banco não gravou a mudança (falta permissão de UPDATE em adocoes).')
+      return
+    }
+    setErro(null)
     router.refresh()
   }
+
+  const iniciarArraste = useKanbanDrag(moverPara)
 
   return (
     <>
@@ -49,16 +58,8 @@ export default function KanbanAdocoes({ adocoes, pessoasAdotantes }: { adocoes: 
           return (
             <div
               className="kanban-col"
+            data-col={col.chave}
               key={col.chave}
-              onDragEnter={(e) => e.preventDefault()}
-              onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; e.currentTarget.classList.add('drag-over') }}
-              onDragLeave={(e) => e.currentTarget.classList.remove('drag-over')}
-              onDrop={(e) => {
-                e.preventDefault()
-                e.currentTarget.classList.remove('drag-over')
-                const id = e.dataTransfer.getData('text/plain') || arrastando.current || ''
-                moverPara(id, col.chave)
-              }}
             >
               <div className="kanban-col-header">
                 <h3>{col.titulo}</h3>
@@ -71,11 +72,10 @@ export default function KanbanAdocoes({ adocoes, pessoasAdotantes }: { adocoes: 
                   <div
                     className="animal-card kanban-card"
                     key={ad.id}
-                    draggable
-                    onDragStart={(e) => { arrastando.current = ad.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ad.id) }}
-                    onDragEnd={() => { arrastando.current = null }}
+                  onPointerDown={(e) => iniciarArraste(e, ad.id)}
                   >
                     <div className="top-row">
+                    <span className="drag-handle" title="Arraste para mover">⠿</span>
                       <div className="avatar">{especieIcone[a.especie] || '🐾'}</div>
                       <span className={`badge ${especieCor[a.especie] || 'purple'}`}>{a.especie}</span>
                     </div>
@@ -87,7 +87,7 @@ export default function KanbanAdocoes({ adocoes, pessoasAdotantes }: { adocoes: 
                     <select className="mover-select" value={ad.etapa} onChange={(e) => moverPara(ad.id, e.target.value)} aria-label="Mover para">
                       {colunas.map((c) => <option key={c.chave} value={c.chave}>{c.titulo}</option>)}
                     </select>
-                    <button type="button" className="link-pessoa-btn" draggable={false} onClick={() => setModalAberto(ad)}>
+                    <button type="button" className="link-pessoa-btn" onClick={() => setModalAberto(ad)}>
                       {ad.pessoas ? 'Trocar adotante' : '+ Vincular adotante'}
                     </button>
                   </div>
@@ -102,6 +102,7 @@ export default function KanbanAdocoes({ adocoes, pessoasAdotantes }: { adocoes: 
         <ModalVincularPessoa
           animal={modalAberto.animais}
           adocaoId={modalAberto.id}
+          etapaAtual={modalAberto.etapa}
           pessoasAdotantes={pessoasAdotantes}
           aoFechar={() => setModalAberto(null)}
         />

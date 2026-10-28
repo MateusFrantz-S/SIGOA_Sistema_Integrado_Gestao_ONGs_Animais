@@ -4,10 +4,11 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import NovoAnimalForm, { AnimalEdit, CondicaoItem, StatusOpcao, Tipo } from './NovoAnimalForm'
+import type { RegistroMedico } from './HistoricoMedico'
 
 export default function EditarAnimalButton({
-  animal, condicoes, tipos, statusOpcoes,
-}: { animal: AnimalEdit; condicoes: CondicaoItem[]; tipos: Tipo[]; statusOpcoes: StatusOpcao[] }) {
+  animal, condicoes, tipos, statusOpcoes, historico,
+}: { animal: AnimalEdit; condicoes: CondicaoItem[]; tipos: Tipo[]; statusOpcoes: StatusOpcao[]; historico: RegistroMedico[] }) {
   const [aberto, setAberto] = useState(false)
   return (
     <>
@@ -19,7 +20,7 @@ export default function EditarAnimalButton({
               <h2>Editar {animal.nome}</h2>
               <button className="modal-fechar" onClick={() => setAberto(false)}>✕</button>
             </div>
-            <NovoAnimalForm animal={animal} condicoesIniciais={condicoes} tipos={tipos} statusOpcoes={statusOpcoes} aoConcluir={() => setAberto(false)} />
+            <NovoAnimalForm animal={animal} condicoesIniciais={condicoes} historicoInicial={historico} tipos={tipos} statusOpcoes={statusOpcoes} aoConcluir={() => setAberto(false)} />
           </div>
         </div>,
         document.body

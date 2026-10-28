@@ -14,7 +14,8 @@ const itens = [
   { href: '/clinico', label: 'Controle clínico', icone: '▤' },
   { href: '/adocoes', label: 'Adoções', icone: '♥' },
   { href: '/pessoas', label: 'Pessoas', icone: '☺' },
-  { href: '/produtos', label: 'Produtos', icone: '▦' },
+  // ▦ PRODUTOS/ESTOQUE DESATIVADO NO MVP 1 - basta descomentar a linha abaixo para reativar
+  // { href: '/produtos', label: 'Produtos', icone: '▦' },
 ]
 
 export default function Sidebar() {
