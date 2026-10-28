@@ -1,0 +1,38 @@
+-- ============================================================================
+-- SEGURANÇA: só usuários LOGADOS acessam os dados.
+-- Rode no Supabase (SQL Editor) DEPOIS de:
+--   1) o site com tela de login estar funcionando, e
+--   2) você ter criado seu usuário em Authentication → Users.
+-- Pode rodar de novo quando quiser (apaga as regras antigas e recria).
+-- Tutorial completo: utils/supabase/config.ts
+-- ============================================================================
+
+-- 1) Liga a proteção em todas as tabelas e troca as regras abertas
+--    ("para qualquer visitante") por regras "só para usuários logados".
+DO $$
+DECLARE t record; p record;
+BEGIN
+  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t.tablename);
+    FOR p IN SELECT policyname FROM pg_policies WHERE schemaname = 'public' AND tablename = t.tablename LOOP
+      EXECUTE format('DROP POLICY %I ON %I', p.policyname, t.tablename);
+    END LOOP;
+    EXECUTE format('CREATE POLICY "somente logados" ON %I FOR ALL TO authenticated USING (true) WITH CHECK (true)', t.tablename);
+  END LOOP;
+END $$;
+
+-- 2) As visões (views) passam a respeitar as regras de quem consulta
+ALTER VIEW IF EXISTS vw_pessoas_com_cargos       SET (security_invoker = true);
+ALTER VIEW IF EXISTS vw_condicoes_atuais_animais SET (security_invoker = true);
+ALTER VIEW IF EXISTS vw_situacao_atual_animais   SET (security_invoker = true);
+
+-- 3) Visitantes (anon) perdem qualquer acesso; usuários logados mantêm o necessário
+REVOKE ALL ON ALL TABLES    IN SCHEMA public FROM anon;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon;
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;
+
+-- Para conferir (deve listar só "somente logados" em cada tabela):
+-- SELECT tablename, policyname, roles FROM pg_policies WHERE schemaname = 'public' ORDER BY 1;

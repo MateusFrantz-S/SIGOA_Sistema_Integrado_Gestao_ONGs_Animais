@@ -5,7 +5,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
-import { useKanbanDrag } from './useKanbanDrag'
+import { useKanbanDrag, acabouDeArrastar } from './useKanbanDrag'
+import AnimalDetalheModal from './AnimalDetalheModal'
 import ModalVincularPessoa from './ModalVincularPessoa'
 import { sincronizarAdocaoComClinico } from '@/utils/sincronizarAdocao'
 
@@ -33,6 +34,7 @@ export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorA
   const [tratamentos, setTratamentos] = useState<Tratamento[]>(tratamentosProp)
   useEffect(() => { setTratamentos(tratamentosProp) }, [tratamentosProp])
   const [erro, setErro] = useState<string | null>(null)
+  const [detalheId, setDetalheId] = useState<string | null>(null)
   const [vinculando, setVinculando] = useState<Tratamento | null>(null)
 
   async function moverPara(tratamentoId: string, novaEtapa: string) {
@@ -79,6 +81,7 @@ export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorA
                   className="animal-card kanban-card"
                   key={t.id}
                   onPointerDown={(e) => iniciarArraste(e, t.id)}
+                  onClick={(e) => { if (acabouDeArrastar() || !e.currentTarget.contains(e.target as Node) || (e.target as HTMLElement).closest('button,select')) return; setDetalheId(a.id) }}
                 >
                   <div className="top-row">
                     <span className="drag-handle" title="Arraste para mover">⠿</span>
@@ -105,6 +108,7 @@ export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorA
         )
       })}
     </div>
+    {detalheId && <AnimalDetalheModal animalId={detalheId} aoFechar={() => setDetalheId(null)} />}
     {vinculando?.animais && adocaoPorAnimal[vinculando.animais.id] && (
       <ModalVincularPessoa
         animal={vinculando.animais}

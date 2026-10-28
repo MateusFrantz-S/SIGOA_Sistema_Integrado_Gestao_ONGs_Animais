@@ -6,7 +6,9 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { createClient } from '@/utils/supabase/client'
+import Logo from './Logo'
 
 const itens = [
   { href: '/', label: 'Painel geral', icone: '◆' },
@@ -21,13 +23,24 @@ const itens = [
 export default function Sidebar() {
   const [aberta, setAberta] = useState(false)
   const pathname = usePathname()
+  const router = useRouter()
+
+  async function sair() {
+    await createClient().auth.signOut()
+    setAberta(false)
+    router.replace('/login')
+    router.refresh()
+  }
+
+  // na tela de login não aparece o menu
+  if (pathname === '/login') return null
 
   return (
     <>
       <button className="btn-menu-mobile" onClick={() => setAberta(!aberta)}>☰</button>
       <div className={`overlay-mobile ${aberta ? 'ativo' : ''}`} onClick={() => setAberta(false)} />
       <nav className={`sidebar ${aberta ? 'aberta' : ''}`}>
-        <div className="brand"><span className="dot"></span><span>ONG Resgate</span></div>
+        <div className="brand"><Logo size={30} /><span>SIGOA</span></div>
         {itens.map((item) => (
           <Link
             key={item.href}
@@ -38,6 +51,9 @@ export default function Sidebar() {
             <span className="ic">{item.icone}</span> {item.label}
           </Link>
         ))}
+        <button type="button" className="nav-item sair" onClick={sair}>
+          <span className="ic">⏻</span> Sair
+        </button>
       </nav>
     </>
   )

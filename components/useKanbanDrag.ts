@@ -5,6 +5,10 @@
 'use client'
 import { useCallback, useRef } from 'react'
 
+let arrastouAgora = false
+/** true logo depois de um arraste (para não tratar o fim do arraste como clique) */
+export function acabouDeArrastar() { return arrastouAgora }
+
 export function useKanbanDrag(aoSoltar: (id: string, coluna: string) => void) {
   const cb = useRef(aoSoltar)
   cb.current = aoSoltar
@@ -54,6 +58,8 @@ export function useKanbanDrag(aoSoltar: (id: string, coluna: string) => void) {
       window.removeEventListener('pointerup', soltar)
       window.removeEventListener('pointercancel', cancelar)
       if (!ativo) return
+      arrastouAgora = true
+      setTimeout(() => { arrastouAgora = false }, 120)
       const col = colunaEm(ev.clientX, ev.clientY)
       marcar(null)
       ghost?.remove()

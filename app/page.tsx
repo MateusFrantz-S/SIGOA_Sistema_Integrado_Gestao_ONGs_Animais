@@ -1,10 +1,8 @@
-// Local no projeto: app/page.tsx (SUBSTITUA o arquivo já existente —
+// Local no projeto: app/page.tsx (SUBSTITUA o arquivo existente —
 // é o mesmo arquivo que hoje mostra a tela de Categorias; a tela de
 // Categorias continua existindo em app/categorias/page.tsx)
 import { createClient } from '@/utils/supabase/server'
-
-const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }
-const especieCor: Record<string, string> = { Gato: 'pink', Cachorro: 'cyan' }
+import AnimalResumoCard from '@/components/AnimalResumoCard'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -52,26 +50,7 @@ export default async function DashboardPage() {
       <div className="section-title">Aguardando adoção</div>
       <div className="animal-grid">
         {aguardando && aguardando.length > 0 ? (
-          aguardando.map((item: any) => {
-            const a = item.animais
-            if (!a) return null
-            return (
-              <div className="animal-card" key={a.id}>
-                <div className="top-row">
-                  <div className="avatar">{especieIcone[a.especie] || '🐾'}</div>
-                  <span className={`badge ${especieCor[a.especie] || 'purple'}`}>{a.especie}</span>
-                </div>
-                <h3>{a.nome}</h3>
-                <p className="desc">{a.descricao}</p>
-                <div className="badge-row">
-                  {a.raca && <span className="badge purple">{a.raca}</span>}
-                  <span className={`badge ${a.castrado ? 'green' : 'orange'}`}>
-                    {a.castrado ? 'Castrado' : 'Não castrado'}
-                  </span>
-                </div>
-              </div>
-            )
-          })
+          aguardando.map((item: any) => item.animais ? <AnimalResumoCard key={item.animais.id} animal={item.animais} /> : null)
         ) : (
           <p>Nenhum animal aguardando adoção no momento.</p>
         )}

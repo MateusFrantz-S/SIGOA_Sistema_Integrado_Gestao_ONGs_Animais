@@ -1,0 +1,119 @@
+// Local no projeto: components/AnimalDetalheModal.tsx (arquivo novo)
+// Janela com o cadastro completo de um animal (dados, doenças/deficiências e
+// histórico médico). Busca tudo pelo id, então pode ser aberta de QUALQUER
+// tela: Painel, Cadastro, Controle clínico e Adoções.
+'use client'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createClient } from '@/utils/supabase/client'
+import EditarAnimalButton from './EditarAnimalButton'
+import { tiposRegistro, RegistroMedico } from './HistoricoMedico'
+import type { StatusOpcao, Tipo } from './NovoAnimalForm'
+
+const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }
+const br = (iso?: string | null) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') : '—')
+
+export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: string; aoFechar: () => void }) {
+  const supabase = createClient()
+  const [a, setA] = useState<any>(null)
+  const [historico, setHistorico] = useState<RegistroMedico[]>([])
+  const [tipos, setTipos] = useState<Tipo[]>([])
+  const [statusOpcoes, setStatusOpcoes] = useState<StatusOpcao[]>([])
+  const [erro, setErro] = useState<string | null>(null)
+
+  useEffect(() => {
+    let ativo = true
+    ;(async () => {
+      const { data, error } = await supabase
+        .from('animais')
+        .select('*, animal_condicoes(id, tipo_condicao_id, status_id, observacoes, tipos_condicao(nome), opcoes_status_condicao(nome))')
+        .eq('id', animalId).single()
+      if (!ativo) return
+      if (error || !data) { setErro(error?.message ?? 'Animal não encontrado.'); return }
+      setA(data)
+      const [h, t, s] = await Promise.all([
+        supabase.from('historico_medico').select('id, data_registro, tipo, descricao, veterinario').eq('animal_id', animalId).order('data_registro', { ascending: false }),
+        supabase.from('tipos_condicao').select('id, nome, categoria, especie_restricao, usa_status').order('nome'),
+        supabase.from('opcoes_status_condicao').select('id, nome').order('ordem_exibicao'),
+      ])
+      if (!ativo) return
+      setHistorico((h.data ?? []) as RegistroMedico[])
+      setTipos((t.data ?? []) as Tipo[])
+      setStatusOpcoes((s.data ?? []) as StatusOpcao[])
+    })()
+    return () => { ativo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animalId])
+
+  return createPortal(
+    <div className="modal-fundo aberto" onClick={(e) => { if (e.target === e.currentTarget) aoFechar() }}>
+      <div className="modal largo">
+        <div className="modal-header">
+          <h2>{a ? `${especieIcone[a.especie] || '🐾'} ${a.nome}` : 'Cadastro do animal'}</h2>
+          <button className="modal-fechar" onClick={aoFechar}>✕</button>
+        </div>
+
+        {!a && !erro && <p>Carregando...</p>}
+        {erro && <p className="erro-form">{erro}</p>}
+
+        {a && (
+          <>
+            <div className="detalhe-grid">
+              <div><span>Espécie</span>{a.especie}</div>
+              <div><span>Raça</span>{a.raca || '—'}</div>
+              <div><span>Cor</span>{a.cor || '—'}</div>
+              <div><span>Nascimento (estimado)</span>{br(a.data_nascimento_estimada)}</div>
+              <div><span>Data do resgate</span>{br(a.data_resgate)}</div>
+              <div><span>Local do resgate</span>{a.local_resgate || '—'}</div>
+              <div><span>Castração</span>
+                {a.castrado ? `Castrado${a.data_castracao_realizada ? ' em ' + br(a.data_castracao_realizada) : ''}` : `Não castrado — prevista para ${br(a.data_castracao_prevista)}`}
+              </div>
+            </div>
+            {a.descricao && <p style={{ margin: '4px 0 16px' }}>{a.descricao}</p>}
+
+            <div className="section-title" style={{ marginTop: 8 }}>Doenças / deficiências</div>
+            {a.animal_condicoes?.length ? (
+              <div className="badge-row" style={{ marginTop: 0, marginBottom: 16 }}>
+                {a.animal_condicoes.map((c: any) => (
+                  <span key={c.id} className="badge red">
+                    {c.tipos_condicao?.nome}{c.opcoes_status_condicao ? `: ${c.opcoes_status_condicao.nome}` : ''}{c.observacoes ? ` — ${c.observacoes}` : ''}
+                  </span>
+                ))}
+              </div>
+            ) : <p style={{ marginBottom: 16 }}>Nenhuma registrada.</p>}
+
+            <div className="section-title">Histórico médico</div>
+            {historico.length === 0 && <p style={{ marginBottom: 16 }}>Nenhum registro médico.</p>}
+            {historico.map((h) => (
+              <div className="historico-linha" key={h.id}>
+                <div>
+                  <span className="badge purple" style={{ marginRight: 8 }}>{tiposRegistro[h.tipo] ?? h.tipo}</span>
+                  <strong>{br(h.data_registro)}</strong>
+                  {h.veterinario && <span style={{ color: 'var(--text-muted)' }}> · {h.veterinario}</span>}
+                </div>
+                <div style={{ marginTop: 6, color: 'var(--text-muted)', whiteSpace: 'pre-wrap' }}>{h.descricao}</div>
+              </div>
+            ))}
+
+            <div style={{ marginTop: 18 }}>
+              <EditarAnimalButton
+                animal={{
+                  id: a.id, nome: a.nome, especie: a.especie, raca: a.raca, cor: a.cor,
+                  data_nascimento_estimada: a.data_nascimento_estimada, data_resgate: a.data_resgate,
+                  local_resgate: a.local_resgate, descricao: a.descricao, castrado: a.castrado,
+                  data_castracao_prevista: a.data_castracao_prevista, data_castracao_realizada: a.data_castracao_realizada,
+                }}
+                condicoes={(a.animal_condicoes ?? []).map((c: any) => ({
+                  key: c.id, id: c.id, tipo_condicao_id: c.tipo_condicao_id, status_id: c.status_id ?? '', observacoes: c.observacoes ?? '',
+                }))}
+                tipos={tipos} statusOpcoes={statusOpcoes} historico={historico}
+                aoSalvar={aoFechar}
+              />
+            </div>
+          </>
+        )}
+      </div>
+    </div>,
+    document.body
+  )
+}

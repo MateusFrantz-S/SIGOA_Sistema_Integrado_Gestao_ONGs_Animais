@@ -1,64 +1,44 @@
-# Sistema de Gestão — ONG de Resgate de Animais
+# SIGOA — Sistema Integrado de Gestão para ONGs de Animais
 
-Este projeto reúne a estrutura de banco de dados e um protótipo visual
-(estilo Drácula) para o sistema descrito nos módulos: controle clínico,
-cadastro de animais, adoções, pessoas (adotantes/fornecedores) e produtos.
+Sistema web gratuito e de código aberto para ONGs de resgate de animais.
+**Feito por Mateus Frantz Schmidt.**
 
-> **Versão 2:** adotante e fornecedor viraram um cadastro único de
-> "pessoa" (com um ou mais cargos), FIV/FeLV agora fazem parte de um
-> catálogo genérico de doenças/deficiências, e o campo de estoque de
-> produtos foi removido por enquanto. Veja o que mudou em
-> `banco-de-dados/DOCUMENTACAO-BANCO.md`.
+## O que faz
 
-## Estrutura de pastas
+- **Cadastro de animais**, com doenças/deficiências, castração (a data prevista é calculada sozinha) e **histórico médico**
+- **Controle clínico** (kanban arrastável)
+- **Adoções** (kanban arrastável), com vínculo de adotante e lembrete de castração
+- **Pessoas** (cadastro único com um ou mais cargos: adotante, fornecedor...)
+- **Login obrigatório**: só usuários criados pelo administrador acessam
+- Funciona no computador e no celular
 
-```
-ong-resgate-animais/
-├── README.md                          → este arquivo (visão geral + recomendações)
-├── GUIA-DEPLOY.md                     → como colocar no GitHub, configurar o banco e publicar
-├── banco-de-dados/
-│   ├── schema.sql                     → estrutura completa das tabelas (comentada)
-│   └── DOCUMENTACAO-BANCO.md          → explicação de cada tabela, relação e o que mudou na v2
-├── diagrama/
-│   ├── diagrama-banco.html             → diagrama ER atualizado (estilo simplificado, gerado por biblioteca)
-│   └── diagrama-banco-classico.html    → diagrama ER "pé-de-galinha" — ⚠ ainda na estrutura antiga, peça para atualizar se for usá-lo
-└── demo-visual/
-    └── index.html                     → protótipo interativo estilo Drácula, responsivo (celular e computador)
-```
+## Tecnologia
 
-## Banco de dados gratuito recomendado
+Next.js (App Router) · TypeScript · Supabase (PostgreSQL + login) · hospedagem gratuita na Vercel.
 
-| Opção | Armazenamento grátis | Observações |
-|---|---|---|
-| **Supabase** (PostgreSQL) — recomendado | 500 MB de banco + 1 GB de storage para fotos | Já vem com autenticação de usuários e upload de arquivos (fotos dos animais) prontos. Projeto grátis "pausa" depois de 7 dias sem uso — basta reativar com 1 clique no painel, os dados não são perdidos. |
-| **Neon** (PostgreSQL) | ~0,5 GB | Boa alternativa ao Supabase, também serverless. |
-| **MongoDB Atlas** (M0) | 512 MB | Só vale a pena se preferir um banco não-relacional; para este sistema (bem relacional, com kanban e várias ligações entre tabelas) o PostgreSQL encaixa melhor. |
+## Como usar com o SEU banco de dados
 
-## Hospedagem gratuita "sempre no ar"
+1. Crie um projeto grátis em [supabase.com](https://supabase.com).
+2. No SQL Editor do Supabase, cole e execute `banco-de-dados/instalar-banco.sql`.
+3. Em *Authentication → Users → Add user*, crie seu usuário (marque *Auto Confirm User*) e, em *Sign In / Providers*, desligue *Allow new users to sign up*.
+4. No SQL Editor, execute `banco-de-dados/seguranca-login.sql` (fecha o banco para visitantes).
+5. Baixe este código, copie `.env.example` para `.env.local` e preencha com a *Project URL* e a chave *publishable* (`sb_publishable_...`) do seu projeto. **Nunca use a chave `secret`.**
+6. Rode:
+   ```bash
+   npm install
+   npm run dev
+   ```
+   e abra `http://localhost:3000`.
+7. Para colocar na internet: importe o repositório na [Vercel](https://vercel.com) e cadastre as mesmas duas variáveis de ambiente.
 
-A recomendação é **Supabase (banco) + Vercel ou Netlify (site/painel)** —
-nenhum dos dois hiberna por inatividade normal, então o sistema fica
-sempre acessível sem precisar de alguém monitorando. Os detalhes de como
-configurar cada peça estão em `GUIA-DEPLOY.md`.
+O tutorial detalhado de como trocar o banco está no topo do arquivo `utils/supabase/config.ts`.
 
-## Linguagem/stack recomendada (fácil manutenção)
+## Segurança
 
-**JavaScript/TypeScript com Next.js** rodando por cima do Supabase — mais
-fácil de achar ajuda em português, e se conecta nativamente com Vercel e
-Supabase com poucas linhas de código.
+- Não envie o arquivo `.env.local` para o GitHub (já está no `.gitignore`).
+- Rode o `seguranca-login.sql` antes de divulgar o endereço do site.
+- Crie senhas fortes e desligue o cadastro aberto de usuários.
 
-## Demo visual
+## Licença
 
-Abra `demo-visual/index.html` no navegador — funciona tanto no
-computador quanto no celular. Módulos disponíveis:
-
-- Painel geral
-- Cadastro de animal (com doenças/deficiências genéricas, catálogo extensível)
-- Kanban de controle clínico (com filtros por espécie, doença e deficiência)
-- Kanban de adoções (com vínculo de pessoa feito à parte, não no cadastro)
-- Pessoas (cadastro único, com cargos em "pílulas" marcáveis)
-- Produtos (sem controle de estoque por enquanto)
-
-Use esse protótipo só para validar layout e fluxo — é HTML/CSS/JS puro,
-sem conexão real com banco de dados ainda. Para transformar isso na
-aplicação de verdade, veja `GUIA-DEPLOY.md`.
+[MIT](LICENSE) — você pode usar, copiar e modificar livremente, mantendo o aviso de autoria.

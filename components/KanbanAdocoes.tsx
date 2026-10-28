@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
-import { useKanbanDrag } from './useKanbanDrag'
+import { useKanbanDrag, acabouDeArrastar } from './useKanbanDrag'
+import AnimalDetalheModal from './AnimalDetalheModal'
 import ModalVincularPessoa from './ModalVincularPessoa'
 
 type Adocao = {
@@ -27,6 +28,7 @@ const especieCor: Record<string, string> = { Gato: 'pink', Cachorro: 'cyan' }
 export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }: { adocoes: Adocao[]; pessoasAdotantes: Pessoa[] }) {
   const router = useRouter()
   const supabase = createClient()
+  const [detalheId, setDetalheId] = useState<string | null>(null)
   const [modalAberto, setModalAberto] = useState<Adocao | null>(null)
 
   const [adocoes, setAdocoes] = useState<Adocao[]>(adocoesProp)
@@ -73,6 +75,7 @@ export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }
                     className="animal-card kanban-card"
                     key={ad.id}
                   onPointerDown={(e) => iniciarArraste(e, ad.id)}
+                  onClick={(e) => { if (acabouDeArrastar() || !e.currentTarget.contains(e.target as Node) || (e.target as HTMLElement).closest('button,select')) return; setDetalheId(a.id) }}
                   >
                     <div className="top-row">
                     <span className="drag-handle" title="Arraste para mover">⠿</span>
@@ -97,6 +100,8 @@ export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }
           )
         })}
       </div>
+
+      {detalheId && <AnimalDetalheModal animalId={detalheId} aoFechar={() => setDetalheId(null)} />}
 
       {modalAberto && modalAberto.animais && (
         <ModalVincularPessoa

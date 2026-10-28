@@ -1,5 +1,5 @@
 {
-  "name": "app-ong",
+  "name": "sigoa",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -24,5 +24,8 @@
     "eslint-config-next": "16.3.8",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "description": "SIGOA — Sistema Integrado de Gestão para ONGs de Animais",
+  "author": "Mateus Frantz Schmidt",
+  "license": "MIT"
 }

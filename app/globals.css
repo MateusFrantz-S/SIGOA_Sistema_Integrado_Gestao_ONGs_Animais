@@ -222,3 +222,16 @@ tr:last-child td{ border-bottom:none; }
 .detalhe-grid span{ display:block; font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px; }
 .historico-linha{ background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:8px; font-size:13px; }
 @media (max-width:900px){ .detalhe-grid{ grid-template-columns:1fr; } }
+
+/* ===== Login ===== */
+.login-wrap{ min-height:calc(100vh - 190px); display:flex; align-items:center; justify-content:center; }
+.login-card{ width:100%; max-width:400px; margin:0; }
+.login-marca{ display:flex; align-items:center; gap:10px; font-weight:700; margin-bottom:14px; }
+.login-marca .dot{ width:12px; height:12px; border-radius:50%; background:var(--pink); box-shadow:0 0 0 3px rgba(255,121,198,.2); }
+.nav-item.sair{ margin-top:auto; background:none; font-family:inherit; width:100%; text-align:left; }
+.nav-item.sair:hover{ color:var(--red); }
+
+/* ===== Rodapé / assinatura ===== */
+.content{ display:flex; flex-direction:column; }
+.pagina{ flex:1; min-width:0; }
+.rodape{ margin-top:36px; padding-top:16px; border-top:1px solid var(--border); text-align:center; font-size:12.5px; color:var(--text-muted); }
