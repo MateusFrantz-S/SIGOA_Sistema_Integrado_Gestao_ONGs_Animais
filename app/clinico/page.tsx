@@ -6,9 +6,26 @@ import IniciarTratamentoForm from '@/components/IniciarTratamentoForm'
 export default async function ClinicoPage() {
   const supabase = await createClient()
 
-  const { data: tratamentos } = await supabase
+  const { data: tratamentosBrutos } = await supabase
     .from('tratamentos')
-    .select('id, etapa, animais(id, nome, especie, raca, descricao, castrado, data_nascimento_estimada, data_castracao_prevista)')
+    .select('id, etapa, atualizado_em, animais(id, nome, especie, raca, descricao, castrado, data_nascimento_estimada, data_castracao_prevista)')
+
+  // Regras do quadro:
+  // 1) um animal só aparece UMA vez (se houver mais de um cartão, vale o ativo mais recente);
+  // 2) cartões em "Concluído" somem 24 horas depois de concluídos.
+  const UM_DIA = 24 * 60 * 60 * 1000
+  const agora = Date.now()
+  const ordenados = [...(tratamentosBrutos ?? [])].sort((a: any, b: any) => +new Date(b.atualizado_em) - +new Date(a.atualizado_em))
+  const vistos = new Set<string>()
+  const tratamentos: any[] = []
+  const ativos = ordenados.filter((t: any) => t.etapa !== 'concluido')
+  const concluidos = ordenados.filter((t: any) => t.etapa === 'concluido' && agora - +new Date(t.atualizado_em) < UM_DIA)
+  for (const t of [...ativos, ...concluidos]) {
+    const id = (t.animais as any)?.id
+    if (!id || vistos.has(id)) continue
+    vistos.add(id)
+    tratamentos.push(t)
+  }
 
   const { data: animais } = await supabase.from('animais').select('id, nome')
   const idsComTratamentoAtivo = new Set(

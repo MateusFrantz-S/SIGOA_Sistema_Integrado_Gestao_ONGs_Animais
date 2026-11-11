@@ -1,0 +1,7 @@
+/* SIGOA — estilos extras (login, usuários) */
+.aviso-ok{ color:var(--green,#50fa7b); font-size:13px; margin-bottom:14px; }
+.link-sutil{ color:var(--cyan,#8be9fd); text-decoration:underline; }
+.usuario-logado{ font-size:12px; opacity:.7; padding:8px 14px; }
+.tabela-usuarios{ width:100%; border-collapse:collapse; font-size:14px; }
+.tabela-usuarios th,.tabela-usuarios td{ text-align:left; padding:8px 10px; border-bottom:1px solid rgba(255,255,255,.08); }
+.link-copiar{ word-break:break-all; font-size:12px; opacity:.85; margin-top:8px; }

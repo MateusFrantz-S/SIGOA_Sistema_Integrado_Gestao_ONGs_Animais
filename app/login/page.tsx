@@ -1,11 +1,12 @@
-// Local no projeto: app/login/page.tsx (arquivo novo)
-// Tela de login — única página que pode ser vista sem estar logado.
+// Local no projeto: app/login/page.tsx (SUBSTITUA o arquivo existente)
+// Tela de login — pode ser vista sem estar logado.
 import LoginForm from '@/components/LoginForm'
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
+  const { aviso } = await searchParams
   return (
     <div className="login-wrap">
-      <LoginForm />
+      <LoginForm aviso={aviso} />
     </div>
   )
 }

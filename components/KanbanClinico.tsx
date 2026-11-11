@@ -39,10 +39,18 @@ export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorA
 
   async function moverPara(tratamentoId: string, novaEtapa: string) {
     if (!tratamentoId) return
+    const atual = tratamentos.find((t) => t.id === tratamentoId)
+    if (!atual || atual.etapa === novaEtapa) return
+    // não deixa o mesmo animal ficar duas vezes ativo no quadro
+    if (atual.etapa === 'concluido' && novaEtapa !== 'concluido') {
+      const idAnimal = atual.animais?.id
+      const { data: outro } = await supabase.from('tratamentos').select('id').eq('animal_id', idAnimal ?? '').neq('etapa', 'concluido').neq('id', tratamentoId).limit(1)
+      if (outro && outro.length > 0) { setErro('Este animal já tem outro tratamento em andamento. Conclua-o antes de reabrir este.'); return }
+    }
     const anterior = tratamentos
     // move o cartão na tela na hora (otimista); desfaz se o banco recusar
     setTratamentos((lista) => lista.map((t) => (t.id === tratamentoId ? { ...t, etapa: novaEtapa } : t)))
-    const { data, error } = await supabase.from('tratamentos').update({ etapa: novaEtapa }).eq('id', tratamentoId).select('id')
+    const { data, error } = await supabase.from('tratamentos').update({ etapa: novaEtapa, data_termino_real: novaEtapa === 'concluido' ? new Date().toISOString().slice(0, 10) : null }).eq('id', tratamentoId).select('id')
     if (error || !data || data.length === 0) {
       setTratamentos(anterior)
       setErro(error ? `Erro do banco: ${error.message}` : 'O banco não gravou a mudança (falta permissão de UPDATE em tratamentos).')

@@ -1,74 +1,151 @@
-# SIGOA – Como colocar o sistema no ar para uma nova ONG
+# SIGOA – Guia de instalação: como colocar o sistema no ar
 
-Cada ONG tem **o seu próprio site e o seu próprio banco de dados**. O código é o mesmo (este repositório); só mudam as chaves de acesso. Os dados de uma ONG nunca se misturam com os de outra.
+Este guia leva uma ONG do zero até o SIGOA funcionando na internet, com **o seu próprio banco de dados**, fotos, lembrete por e-mail e proteção contra desligamento por inatividade. O código é o mesmo para todo mundo; o que muda são as chaves de cada instalação.
 
-**Você vai precisar de:** conta no GitHub, conta na Vercel (grátis, entre com o GitHub) e conta no Supabase (grátis). Tempo estimado: 20 a 30 minutos.
+**Você vai precisar de contas gratuitas em:** GitHub, Supabase (banco de dados e login), Vercel (site) e imgbb (fotos). Opcionalmente, uma conta de e-mail (Gmail ou Outlook) para os avisos de castração. Tempo estimado: 40 a 60 minutos.
 
----
+## Visão geral
 
-## Parte 1 – Criar o banco de dados (Supabase)
-
-1. Entre em **supabase.com** e faça login.
-2. Clique em **New project**.
-3. Escolha um nome (ex.: `sigoa-nome-da-ong`), crie uma **senha do banco** (guarde em local seguro) e escolha a região mais próxima (ex.: South America – São Paulo).
-4. Aguarde 1 a 2 minutos até o projeto ficar pronto.
-
-## Parte 2 – Criar as tabelas
-
-1. No menu do Supabase, abra **SQL Editor** e clique em **New query**.
-2. Abra o arquivo `banco-de-dados/instalar-banco.sql` do repositório, copie **todo** o conteúdo, cole no editor e clique em **Run**.
-3. Deve aparecer "Success". As tabelas foram criadas.
-
-> Não rode ainda o `seguranca-login.sql`. Ele fica para a Parte 5.
-
-## Parte 3 – Pegar as chaves de acesso
-
-1. No Supabase, vá em **Settings → API** (ou **Project Settings → API Keys**).
-2. Anote duas informações:
-   - **Project URL** (ex.: `https://abcdxyz.supabase.co`)
-   - **Publishable key**, a chave que começa com `sb_publishable_`
-3. **Nunca use** a chave `sb_secret_` nem a `service_role`. Elas dão acesso total ao banco e não podem ficar no site.
-
-## Parte 4 – Publicar o site (Vercel)
-
-1. Entre em **vercel.com** e clique em **Add New → Project**.
-2. Escolha o repositório do SIGOA. Se for uma pessoa de fora, ela deve antes clicar em **Fork** no GitHub, para ter uma cópia própria do código.
-3. Deixe **Root Directory** em branco.
-4. Abra **Environment Variables** e adicione:
-   - `NEXT_PUBLIC_SUPABASE_URL` = a Project URL da Parte 3
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = a chave `sb_publishable_` da Parte 3
-
-   (Use exatamente os mesmos nomes que aparecem no arquivo `.env.example`.)
-5. Clique em **Deploy** e aguarde cerca de 2 minutos.
-6. A Vercel mostra o endereço do site (ex.: `https://sigoa-ong-a.vercel.app`). Para trocar o nome, vá em **Settings → Domains**.
-
-## Parte 5 – Criar o primeiro usuário e fechar o banco
-
-1. No Supabase, vá em **Authentication → Users → Add user → Create new user**.
-2. Digite e-mail e senha e marque **Auto Confirm User**. Clique em **Create user**.
-3. Abra o site, faça login e confira se as telas carregam.
-4. Funcionando, volte ao **SQL Editor**, rode o conteúdo de `banco-de-dados/seguranca-login.sql`. A partir daí, só quem está logado consegue ler ou alterar os dados.
-5. No Supabase, vá em **Authentication → URL Configuration** e coloque o endereço do site (da Parte 4) em **Site URL**.
-
-## Parte 6 – Conferir
-
-- Abra o site em uma janela anônima: deve aparecer só a tela de login.
-- Entre, cadastre um animal de teste e veja se ele aparece em **Animais** e no **Painel geral**.
-- Entregue o endereço do site e o login para a ONG. Para novos usuários, repita o passo 1 e 2 da Parte 5.
+| Peça | Serviço | Para que serve |
+|---|---|---|
+| Código | GitHub | Guarda o código e atualiza o site a cada mudança |
+| Site | Vercel | Deixa o site no ar 24 horas |
+| Banco de dados e login | Supabase | Animais, pessoas, adoções e usuários |
+| Fotos | imgbb | Hospeda as fotos dos animais |
+| E-mail (opcional) | Gmail/Outlook (SMTP) | Avisa o adotante e a gestão sobre a castração |
 
 ---
 
-## Atualizações do código
+## Parte 1 – Pegar o código
 
-- Quando o repositório original receber melhorias, quem usa o projeto original (não um fork) já recebe tudo sozinho: a Vercel publica de novo a cada alteração.
-- Quem usa um fork atualiza em **Sync fork** no GitHub, e a Vercel publica de novo.
-- As tabelas só mudam se a atualização trouxer um arquivo SQL novo em `banco-de-dados/`. Nesse caso, rode esse arquivo no SQL Editor da ONG.
+1. Entre no GitHub e abra o repositório do SIGOA.
+2. Clique em **Fork** (canto superior direito) para criar a **sua** cópia. É ela que você vai publicar.
+3. (Opcional, para rodar no seu computador) Clique em **Code → Download ZIP**, ou use `git clone`.
 
-## Cuidados
+## Parte 2 – Criar o banco de dados (Supabase)
 
-- **Plano grátis do Supabase:** o projeto pausa depois de 7 dias sem uso. Para reativar, abra o painel e clique em **Restore**.
-- Cada conta grátis do Supabase pode ter 2 projetos ativos. Se você gerencia várias ONGs, peça que cada uma crie o projeto na própria conta.
-- Nunca coloque senhas ou chaves secretas no GitHub. O arquivo `.env.local` já está protegido pelo `.gitignore`.
-- Guarde a senha do banco e o login de administrador em um gerenciador de senhas.
+1. Entre em **supabase.com**, faça login e clique em **New project**.
+2. Dê um nome (ex.: `sigoa-nome-da-ong`), crie uma **senha do banco** (guarde em local seguro) e escolha a região mais próxima (South America – São Paulo).
+3. Aguarde 1 a 2 minutos até o projeto ficar pronto.
+
+## Parte 3 – Criar as tabelas (SQL)
+
+Abra **SQL Editor → New query**. Para cada arquivo abaixo, **na ordem**, copie todo o conteúdo da pasta `banco-de-dados/` do código, cole e clique em **Run** (deve aparecer *Success*).
+
+| Ordem | Arquivo | O que faz | Quando rodar |
+|---|---|---|---|
+| 1 | `instalar-banco.sql` | Cria todas as tabelas (animais, pessoas, adoções, tratamentos, histórico médico, etc.) | Sempre, uma vez |
+| 2 | `fotos-animais.sql` | Cria a tabela `animal_fotos`, que guarda o link de cada foto | Sempre, uma vez |
+| 3 | `manter-ativo.sql` | Cria a função que impede o banco de ser pausado | Sempre, uma vez |
+| 4 | `seguranca-login.sql` | Fecha o banco: só usuários logados acessam | **Depois** de criar o usuário e testar o login (Parte 7) |
+
+> O `seguranca-login.sql` pode ser rodado de novo quando quiser, inclusive depois de novos SQLs. Se rodar uma atualização que crie tabela nova, rode-o outra vez no final.
+> O arquivo `midia-animais.sql` é antigo (fotos e vídeos no Supabase) e foi substituído. Ignore-o.
+
+## Parte 4 – Pegar as chaves do Supabase
+
+1. No Supabase, clique em **Connect** (ou **Project Settings → API Keys**).
+2. Anote a **Project URL** (ex.: `https://abcdxyz.supabase.co`) e a **Publishable key** (começa com `sb_publishable_`).
+3. **Nunca use** a chave `sb_secret_` nem a `service_role`: elas dão acesso total ao banco.
+
+## Parte 5 – Conta do imgbb (fotos)
+
+1. Crie uma conta grátis em **imgbb.com** e faça login.
+2. Abra **api.imgbb.com** e clique em **Get API key**. Copie a chave.
+3. Guarde-a: ela vai na variável `IMGBB_API_KEY` (Parte 6). **É secreta**, não a coloque no código nem no GitHub.
+
+Como as fotos funcionam: no cadastro do animal, o sistema reduz cada foto no navegador (maior lado 1600 px), envia ao imgbb pelo servidor e salva **só o link** no banco. Observações:
+- Quem tiver o link consegue ver a foto (ela não é privada). Não envie fotos de documentos ou de pessoas.
+- Remover a foto no sistema tira ela do cadastro, mas o arquivo continua no imgbb. O link para apagá-la de lá fica salvo em `animal_fotos.delete_url`.
+- Aceita JPG, PNG, WEBP e GIF. Fotos HEIC do iPhone precisam ser convertidas antes.
+
+## Parte 6 – Publicar o site (Vercel)
+
+1. Entre em **vercel.com** com o GitHub e clique em **Add New → Project**.
+2. Escolha o seu fork do SIGOA e clique em **Import**. Deixe **Root Directory** em branco (o framework aparece como Next.js).
+3. Abra **Environment Variables** e cadastre as variáveis (nome exatamente como abaixo, sem espaços ou aspas nos valores):
+
+| Nome | Valor | Obrigatória |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL (Parte 4) | Sim |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave `sb_publishable_...` (Parte 4) | Sim |
+| `IMGBB_API_KEY` | Chave do imgbb (Parte 5) | Para fotos |
+| `CRON_SECRET` | Uma senha longa qualquer (16+ letras e números), inventada por você | Recomendada |
+| `NOME_ONG` | Nome da ONG, usado nos e-mails | Para e-mail |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Dados do e-mail que envia os avisos (veja `GUIA-EMAIL-CASTRACAO.md`) | Para e-mail |
+| `EMAIL_REMETENTE` | Ex.: `"SIGOA <email-da-ong@gmail.com>"` | Para e-mail |
+| `EMAIL_GESTOR` | E-mail(s) da gestão, separados por vírgula | Para e-mail |
+
+   Dica: dá para colar o conteúdo inteiro do seu `.env.local` no primeiro campo de nome e a Vercel separa as variáveis.
+4. Clique em **Deploy** e aguarde cerca de 2 minutos. O site ganha um endereço como `https://nome-do-projeto.vercel.app`.
+5. **Variáveis novas só valem em um novo deploy**: depois de mudar qualquer uma, vá em *Deployments → … → Redeploy*.
+
+## Parte 7 – Criar o primeiro usuário e fechar o banco
+
+1. No Supabase: **Authentication → Users → Add user → Create new user**. Digite e-mail e senha e marque **Auto Confirm User**.
+2. Em **Authentication → Sign In / Providers**, desligue **Allow new users to sign up**, para que só quem você criar consiga entrar.
+3. Em **Authentication → URL Configuration**, coloque o endereço do site em **Site URL** e, em **Redirect URLs**, o mesmo endereço seguido de `/**`.
+4. Abra o site, faça login e confira as telas.
+5. Funcionando, rode o `seguranca-login.sql` (Parte 3, ordem 4) e teste o login de novo.
+
+Para novos usuários, repita o passo 1. Todo usuário vê e edita tudo.
+
+## Parte 8 – Domínio próprio (opcional)
+
+**Opção grátis: trocar o nome do endereço da Vercel.** Em *Project → Settings → Domains*, edite o endereço `.vercel.app` para um nome mais curto (ex.: `sigoa-minhaong.vercel.app`), se estiver disponível.
+
+**Opção com domínio próprio** (ex.: `sigoa.minhaong.org.br`):
+1. Compre ou use um domínio seu (ex.: Registro.br para `.com.br` e `.org.br`, cerca de R$ 40 por ano; ou outro registrador).
+2. Na Vercel: *Project → Settings → Domains → Add* e digite o domínio.
+3. A Vercel mostra os registros DNS a criar (normalmente um `A` e/ou um `CNAME`). Copie os valores **exatamente como a Vercel mostrar**.
+4. No painel do registrador, abra a zona DNS e crie esses registros. A propagação leva de minutos a algumas horas. A Vercel emite o HTTPS sozinha.
+5. Volte ao Supabase (*Authentication → URL Configuration*) e troque o **Site URL** e os **Redirect URLs** pelo domínio novo. Sem isso, o login pode falhar.
+
+## Parte 9 – Impedir que o sistema seja desligado
+
+- **Banco (Supabase):** no plano grátis, o projeto é pausado após 7 dias sem uso. O arquivo `vercel.json` do código já agenda uma chamada **diária** à rota `/api/manter-ativo`, que consulta a função criada pelo `manter-ativo.sql`. Para funcionar: (1) rode o `manter-ativo.sql`; (2) faça o deploy de produção; (3) opcionalmente cadastre `CRON_SECRET` (a Vercel envia a senha sozinha nas chamadas agendadas). Para conferir: *Vercel → Project → Settings → Cron Jobs* (deve listar a tarefa; o botão **Run** executa na hora) ou abra `https://SEU-SITE/api/manter-ativo` (se tiver `CRON_SECRET`, o navegador receberá "Não autorizado", o que é esperado).
+- **Site (Vercel):** a Vercel não desliga sites por inatividade; o site responde sempre. A primeira visita depois de um tempo parado pode levar 1 ou 2 segundos a mais.
+- No plano grátis da Vercel, tarefas agendadas rodam no máximo uma vez por dia, o que basta. Se o banco chegar a ser pausado, abra o painel do Supabase e clique em **Restore**.
+
+## Parte 10 – Usar vários bancos (uma ONG por banco)
+
+O banco usado por cada site é definido **só pelas variáveis de ambiente**. Por isso, não é preciso copiar o código nem criar outro repositório:
+
+1. Cada ONG cria o **seu** projeto no Supabase (de preferência na conta dela) e executa as Partes 2, 3, 4 e 7.
+2. Na Vercel, crie **um projeto para cada ONG**, importando o **mesmo repositório** (Parte 6), cada um com as variáveis da respectiva ONG (`NEXT_PUBLIC_SUPABASE_*`, `IMGBB_API_KEY`, e-mail, `NOME_ONG`).
+3. Cada projeto recebe seu próprio endereço (ou domínio, Parte 8). Quando o código for atualizado no GitHub, todos os sites se atualizam juntos.
+4. Os usuários de cada ONG são criados em *Authentication → Users* **do banco dela**; os dados nunca se misturam.
+
+Para **trocar o banco de um site já no ar**: crie o projeto novo no Supabase (Partes 2 e 3), troque `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` na Vercel e faça *Redeploy*. Os dados do banco antigo **não** são copiados automaticamente.
+
+Para **rodar no seu computador com outro banco**: copie `.env.example` para `.env.local`, preencha com as chaves desejadas e rode `npm run dev` (reinicie ao mudar o arquivo). Abra sempre `http://localhost:3000`.
+
+> Cada conta grátis do Supabase mantém 2 projetos ativos. Para mais ONGs, cada uma deve usar a sua conta. Veja também o tutorial no topo de `utils/supabase/config.ts`.
+
+## Parte 11 – Atualizar o sistema
+
+- Se você usa o repositório original, a Vercel publica sozinha a cada alteração.
+- Se usa um fork, clique em **Sync fork** no GitHub e a Vercel publica de novo.
+- Se a atualização trouxer um arquivo SQL novo em `banco-de-dados/`, rode-o no SQL Editor de **cada** banco e depois rode o `seguranca-login.sql` outra vez.
+- Depois de baixar código novo no computador, rode `npm install` (a pasta `node_modules` não vai para o GitHub).
+
+## Parte 12 – Conferência final
+
+- [ ] Abrir o site em janela anônima: só aparece a tela de login.
+- [ ] Entrar, cadastrar um animal com uma foto e vê-la na janela de detalhes.
+- [ ] Mover um animal não castrado para **Adotado** em Adoções e conferir o e-mail (veja também o spam).
+- [ ] *Vercel → Settings → Cron Jobs*: a tarefa `/api/manter-ativo` aparece e executa sem erro.
+- [ ] O arquivo `.env.local` **não** está no GitHub.
+
+## Problemas comuns
+
+| Sintoma | Causa provável e solução |
+|---|---|
+| Aviso "rode o arquivo fotos-animais.sql" | Falta a tabela das fotos. Rode o `fotos-animais.sql`. |
+| "Envio de fotos não configurado" | Falta `IMGBB_API_KEY` na Vercel. Cadastre e faça *Redeploy*. |
+| Login não funciona no site, mas funciona no computador | Falta o endereço do site em *Authentication → URL Configuration* ou as variáveis estão erradas. |
+| Telas vazias depois do `seguranca-login.sql` | Você não está logado ou o usuário não existe nesse banco. |
+| E-mail não chega | Veja `GUIA-EMAIL-CASTRACAO.md`: use senha de app, confira `EMAIL_GESTOR` e o spam. |
+| Projeto pausado no Supabase | Clique em **Restore** e confirme se o cron diário está ativo (Parte 9). |
 
 Feito por Mateus Frantz Schmidt

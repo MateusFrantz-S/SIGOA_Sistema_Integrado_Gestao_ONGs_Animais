@@ -1,32 +1,35 @@
-// Local no projeto: components/LoginForm.tsx (arquivo novo)
-// Formulário de login (e-mail e senha) usando o Supabase Auth.
+// Local no projeto: components/LoginForm.tsx (SUBSTITUA o arquivo existente)
+// Formulário de login com USUÁRIO ou E-MAIL e senha, e link "Esqueci a senha".
+// O login passa pela rota /api/entrar (o servidor descobre o e-mail do usuário).
 'use client'
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/utils/supabase/client'
 import Logo from './Logo'
 
-export default function LoginForm() {
+const AVISOS: Record<string, string> = {
+  link: 'Este link é inválido ou expirou. Peça um novo em "Esqueci a senha".',
+  senha: 'Senha alterada com sucesso. Entre com a nova senha.',
+  convite: 'Conta criada! Entre com o usuário e a senha que você escolheu.',
+}
+
+export default function LoginForm({ aviso }: { aviso?: string }) {
   const router = useRouter()
-  const supabase = createClient()
-  const [email, setEmail] = useState('')
+  const [identificador, setIdentificador] = useState('')
   const [senha, setSenha] = useState('')
   const [entrando, setEntrando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault()
-    if (!email.trim() || !senha) { setErro('Informe o e-mail e a senha.'); return }
+    if (!identificador.trim() || !senha) { setErro('Informe o usuário (ou e-mail) e a senha.'); return }
     setEntrando(true); setErro(null)
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha })
-    if (error) {
-      setEntrando(false)
-      setErro(error.message.toLowerCase().includes('invalid login')
-        ? 'E-mail ou senha incorretos.'
-        : error.message.toLowerCase().includes('confirm')
-          ? 'Este e-mail ainda não foi confirmado. Peça ao administrador para confirmar o usuário.'
-          : 'Não foi possível entrar: ' + error.message)
-      return
+    try {
+      const r = await fetch('/api/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identificador, senha }) })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) { setEntrando(false); setErro(j.erro || 'Não foi possível entrar.'); return }
+    } catch {
+      setEntrando(false); setErro('Sem conexão com o servidor. Tente de novo.'); return
     }
     router.replace('/')
     router.refresh()
@@ -36,16 +39,18 @@ export default function LoginForm() {
     <form className="form-card login-card" onSubmit={entrar}>
       <div className="login-marca"><Logo size={44} /> SIGOA</div>
       <h1>Entrar</h1>
-      <p style={{ marginBottom: 18 }}>Acesso restrito. Use o e-mail e a senha cadastrados pelo administrador.</p>
+      <p style={{ marginBottom: 18 }}>Acesso restrito. Use o seu usuário (ou e-mail) e a senha.</p>
+      {aviso && AVISOS[aviso] && <p className="aviso-ok">{AVISOS[aviso]}</p>}
       <div className="field">
-        <label>E-mail</label>
-        <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
+        <label>Usuário ou e-mail</label>
+        <input autoComplete="username" autoCapitalize="none" value={identificador} onChange={(e) => setIdentificador(e.target.value)} placeholder="seu.usuario ou voce@email.com" />
       </div>
       <div className="field">
         <label>Senha</label>
         <input type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Sua senha" />
       </div>
       <button className="btn" type="submit" disabled={entrando} style={{ width: '100%' }}>{entrando ? 'Entrando...' : 'Entrar'}</button>
+      <p style={{ marginTop: 14, textAlign: 'center', fontSize: 13 }}><Link href="/esqueci-senha" className="link-sutil">Esqueci a senha</Link></p>
       {erro && <p className="erro-form">{erro}</p>}
     </form>
   )

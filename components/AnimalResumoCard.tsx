@@ -8,7 +8,7 @@ import AnimalDetalheModal from './AnimalDetalheModal'
 const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }
 const especieCor: Record<string, string> = { Gato: 'pink', Cachorro: 'cyan' }
 
-export default function AnimalResumoCard({ animal: a }: { animal: any }) {
+export default function AnimalResumoCard({ animal: a, rodape }: { animal: any; rodape?: string }) {
   const [aberto, setAberto] = useState(false)
   return (
     <>
@@ -27,6 +27,7 @@ export default function AnimalResumoCard({ animal: a }: { animal: any }) {
           {a.raca && <span className="badge purple">{a.raca}</span>}
           <span className={`badge ${a.castrado ? 'green' : 'orange'}`}>{a.castrado ? 'Castrado' : 'Não castrado'}</span>
         </div>
+        {rodape && <p className="desc" style={{ marginTop: 8 }}>{rodape}</p>}
       </div>
       {aberto && <AnimalDetalheModal animalId={a.id} aoFechar={() => setAberto(false)} />}
     </>

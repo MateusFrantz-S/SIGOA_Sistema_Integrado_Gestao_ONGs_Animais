@@ -12,7 +12,8 @@
 DO $$
 DECLARE t record; p record;
 BEGIN
-  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+  -- (perfis e convites ficam de fora: têm regras próprias, em usuarios-admin.sql)
+  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('perfis', 'convites') LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t.tablename);
     FOR p IN SELECT policyname FROM pg_policies WHERE schemaname = 'public' AND tablename = t.tablename LOOP
       EXECUTE format('DROP POLICY %I ON %I', p.policyname, t.tablename);
@@ -33,6 +34,18 @@ GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;
+
+-- 4) Tabelas de usuários (se já existirem): só LEITURA para logados; convites fechados
+DO $$
+BEGIN
+  IF to_regclass('public.perfis') IS NOT NULL THEN
+    REVOKE ALL ON public.perfis FROM anon, authenticated;
+    GRANT SELECT ON public.perfis TO authenticated;
+  END IF;
+  IF to_regclass('public.convites') IS NOT NULL THEN
+    REVOKE ALL ON public.convites FROM anon, authenticated;
+  END IF;
+END $$;
 
 -- Para conferir (deve listar só "somente logados" em cada tabela):
 -- SELECT tablename, policyname, roles FROM pg_policies WHERE schemaname = 'public' ORDER BY 1;

@@ -34,18 +34,30 @@ export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }
   const [adocoes, setAdocoes] = useState<Adocao[]>(adocoesProp)
   useEffect(() => { setAdocoes(adocoesProp) }, [adocoesProp])
   const [erro, setErro] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
 
   async function moverPara(adocaoId: string, novaEtapa: string) {
     if (!adocaoId) return
     const anterior = adocoes
     setAdocoes((lista) => lista.map((x) => (x.id === adocaoId ? { ...x, etapa: novaEtapa } : x)))
-    const { data, error } = await supabase.from('adocoes').update({ etapa: novaEtapa }).eq('id', adocaoId).select('id')
+    const hoje = new Date(); const hojeISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`
+    // grava a data da adoção ao mover para "Adotado" (usada no Painel) e limpa se voltar atrás
+    const { data, error } = await supabase.from('adocoes').update({ etapa: novaEtapa, data_adocao: novaEtapa === 'adotado' ? hojeISO : null }).eq('id', adocaoId).select('id')
     if (error || !data || data.length === 0) {
       setAdocoes(anterior)
       setErro(error ? `Erro do banco: ${error.message}` : 'O banco não gravou a mudança (falta permissão de UPDATE em adocoes).')
       return
     }
     setErro(null)
+    // Animal adotado e ainda não castrado: avisa adotante e gestão por e-mail (com lembrete de calendário).
+    const ad = anterior.find((x) => x.id === adocaoId)
+    if (novaEtapa === 'adotado' && ad?.animais && !ad.animais.castrado) {
+      try {
+        const r = await fetch('/api/lembrete-castracao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ animalId: ad.animais.id }) })
+        const j = await r.json().catch(() => ({}))
+        setAviso(j.enviado ? `E-mail de lembrete de castração enviado (${j.destinatarios} destinatário(s)).` : j.motivo || j.erro || null)
+      } catch { setAviso('Não foi possível enviar o e-mail de lembrete. A adoção foi salva.') }
+    }
     router.refresh()
   }
 
@@ -54,6 +66,7 @@ export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }
   return (
     <>
       {erro && <p className="erro-form" style={{ marginBottom: 12 }}>{erro}</p>}
+      {aviso && <p style={{ marginBottom: 12, color: 'var(--text-muted)', fontSize: 13 }}>✉️ {aviso}</p>}
       <div className="kanban">
         {colunas.map((col) => {
           const lista = adocoes.filter((ad) => ad.etapa === col.chave)

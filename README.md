@@ -5,23 +5,24 @@ Sistema web gratuito e de código aberto para ONGs de resgate de animais.
 
 ## O que faz
 
-- **Cadastro de animais**, com doenças/deficiências, castração (a data prevista é calculada sozinha) e **histórico médico**
+- **Cadastro de animais**, com **fotos**, doenças/deficiências, castração (a data prevista é calculada sozinha) e **histórico médico**
 - **Controle clínico** (kanban arrastável)
 - **Adoções** (kanban arrastável), com vínculo de adotante e lembrete de castração
 - **Pessoas** (cadastro único com um ou mais cargos: adotante, fornecedor...)
+- **Aviso por e-mail** (adotante e gestão) sobre a castração, com lembrete para Google Agenda e Outlook
 - **Login obrigatório**: só usuários criados pelo administrador acessam
 - Funciona no computador e no celular
 
 ## Tecnologia
 
-Next.js (App Router) · TypeScript · Supabase (PostgreSQL + login) · hospedagem gratuita na Vercel.
+Next.js (App Router) · TypeScript · Supabase (PostgreSQL + login) · fotos no imgbb · hospedagem gratuita na Vercel.
 
 ## Como usar com o SEU banco de dados
 
 1. Crie um projeto grátis em [supabase.com](https://supabase.com).
 2. No SQL Editor do Supabase, cole e execute `banco-de-dados/instalar-banco.sql`.
 3. Em *Authentication → Users → Add user*, crie seu usuário (marque *Auto Confirm User*) e, em *Sign In / Providers*, desligue *Allow new users to sign up*.
-4. No SQL Editor, execute `banco-de-dados/seguranca-login.sql` (fecha o banco para visitantes).
+4. Execute também `banco-de-dados/fotos-animais.sql` e `banco-de-dados/manter-ativo.sql`, e por último `banco-de-dados/seguranca-login.sql` (fecha o banco para visitantes).
 5. Baixe este código, copie `.env.example` para `.env.local` e preencha com a *Project URL* e a chave *publishable* (`sb_publishable_...`) do seu projeto. **Nunca use a chave `secret`.**
 6. Rode:
    ```bash
@@ -31,7 +32,7 @@ Next.js (App Router) · TypeScript · Supabase (PostgreSQL + login) · hospedage
    e abra `http://localhost:3000`.
 7. Para colocar na internet: importe o repositório na [Vercel](https://vercel.com) e cadastre as mesmas duas variáveis de ambiente.
 
-O tutorial detalhado de como trocar o banco está no topo do arquivo `utils/supabase/config.ts`.
+O passo a passo completo (fotos, e-mail, domínio próprio, vários bancos e como evitar que o sistema seja desligado) está em **[GUIA-NOVA-ONG.md](GUIA-NOVA-ONG.md)**. Para quem vai usar o sistema, veja **[GUIA-DE-USO.md](GUIA-DE-USO.md)**. O tutorial de troca de banco também está no topo de `utils/supabase/config.ts`.
 
 ## Segurança
 

@@ -7,18 +7,21 @@ import type { Metadata } from 'next'
 import Sidebar from '@/components/Sidebar'
 import Rodape from '@/components/Rodape'
 import './globals.css'
+import './sigoa-extra.css'
+import { usuarioAtual } from '@/utils/permissoes'
 
 export const metadata: Metadata = {
-  title: 'Sistema ONG — SIGOA',
-  description: 'Sistema de gestão para ONG de resgate de animais',
+  title: 'SIGOA — Sistema Integrado de Gestão para ONGs de Animais',
+  description: 'Sistema integrado de gestão para ONGs de animais',
   authors: [{ name: 'Mateus Frantz Schmidt' }],
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const u = await usuarioAtual()
   return (
     <html lang="pt-BR">
       <body>
-        <Sidebar />
+        <Sidebar logado={!!u} ehAdmin={u?.perfil?.papel === 'admin'} nome={u?.perfil?.nome || u?.perfil?.usuario || u?.email || ''} />
         <main className="content">
           <div className="pagina">{children}</div>
           <Rodape />

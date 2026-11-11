@@ -21,6 +21,9 @@ export default function IniciarTratamentoForm({ animaisSemTratamento }: { animai
     e.preventDefault()
     if (!animalId || !tipo.trim()) { setErro('Selecione o animal e informe o tipo de tratamento.'); return }
     setSalvando(true); setErro(null)
+    // confere no banco (dado mais novo) se o animal já está em tratamento
+    const { data: jaTem } = await supabase.from('tratamentos').select('id').eq('animal_id', animalId).neq('etapa', 'concluido').limit(1)
+    if (jaTem && jaTem.length > 0) { setSalvando(false); setErro('Este animal já está em tratamento no Controle clínico.'); router.refresh(); return }
     const { error } = await supabase.from('tratamentos').insert({ animal_id: animalId, tipo_tratamento: tipo, etapa: 'triagem' })
     if (error) { setSalvando(false); setErro(error.message); return }
     const erroSync = await sincronizarAdocaoComClinico(supabase, animalId)

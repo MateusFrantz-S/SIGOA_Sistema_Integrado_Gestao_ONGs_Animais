@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createClient } from '@/utils/supabase/client'
 import EditarAnimalButton from './EditarAnimalButton'
+import { GaleriaFotos } from './FotosAnimal'
 import { tiposRegistro, RegistroMedico } from './HistoricoMedico'
 import type { StatusOpcao, Tipo } from './NovoAnimalForm'
 
@@ -81,6 +82,9 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
                 ))}
               </div>
             ) : <p style={{ marginBottom: 16 }}>Nenhuma registrada.</p>}
+
+            <div className="section-title">Fotos</div>
+            <GaleriaFotos animalId={a.id} />
 
             <div className="section-title">Histórico médico</div>
             {historico.length === 0 && <p style={{ marginBottom: 16 }}>Nenhum registro médico.</p>}
