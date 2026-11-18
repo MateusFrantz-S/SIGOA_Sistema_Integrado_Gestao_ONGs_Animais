@@ -37,7 +37,9 @@ Abra **SQL Editor → New query**. Para cada arquivo abaixo, **na ordem**, copie
 | 1 | `instalar-banco.sql` | Cria todas as tabelas (animais, pessoas, adoções, tratamentos, histórico médico, etc.) | Sempre, uma vez |
 | 2 | `fotos-animais.sql` | Cria a tabela `animal_fotos`, que guarda o link de cada foto | Sempre, uma vez |
 | 3 | `manter-ativo.sql` | Cria a função que impede o banco de ser pausado | Sempre, uma vez |
-| 4 | `seguranca-login.sql` | Fecha o banco: só usuários logados acessam | **Depois** de criar o usuário e testar o login (Parte 7) |
+| 4 | `usuarios-admin.sql` | Cria as tabelas de perfis e convites e define o **administrador** (o primeiro usuário) | Sempre, uma vez, **depois** de criar o primeiro usuário (Parte 7) |
+| 5 | `tratamento-unico.sql` | Impede no banco o mesmo animal ter dois tratamentos ativos | Opcional. Rode antes a consulta de duplicados que está no arquivo |
+| 6 | `seguranca-login.sql` | Fecha o banco: só usuários logados acessam | **Depois** de testar o login (Parte 7). Rode de novo sempre que um SQL novo criar tabela |
 
 > O `seguranca-login.sql` pode ser rodado de novo quando quiser, inclusive depois de novos SQLs. Se rodar uma atualização que crie tabela nova, rode-o outra vez no final.
 > O arquivo `midia-animais.sql` é antigo (fotos e vídeos no Supabase) e foi substituído. Ignore-o.
@@ -46,7 +48,7 @@ Abra **SQL Editor → New query**. Para cada arquivo abaixo, **na ordem**, copie
 
 1. No Supabase, clique em **Connect** (ou **Project Settings → API Keys**).
 2. Anote a **Project URL** (ex.: `https://abcdxyz.supabase.co`) e a **Publishable key** (começa com `sb_publishable_`).
-3. **Nunca use** a chave `sb_secret_` nem a `service_role`: elas dão acesso total ao banco.
+3. Anote também a chave **secret** (começa com `sb_secret_`, na mesma tela em *API Keys*). Ela é usada **só no servidor**, para criar usuários, enviar convites e recuperar senhas, e vai na variável `SUPABASE_SERVICE_ROLE_KEY`. Ela dá acesso total ao banco: **nunca** coloque `NEXT_PUBLIC_` no nome, nunca a envie ao GitHub e nunca a mostre em print ou conversa.
 
 ## Parte 5 – Conta do imgbb (fotos)
 
@@ -71,8 +73,10 @@ Como as fotos funcionam: no cadastro do animal, o sistema reduz cada foto no nav
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave `sb_publishable_...` (Parte 4) | Sim |
 | `IMGBB_API_KEY` | Chave do imgbb (Parte 5) | Para fotos |
 | `CRON_SECRET` | Uma senha longa qualquer (16+ letras e números), inventada por você | Recomendada |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave `sb_secret_...` (Parte 4). Só no servidor | Sim (usuários, convites, recuperar senha) |
+| `SITE_URL` | Endereço do site, ex.: `https://nome-do-projeto.vercel.app` (usado nos links dos e-mails) | Sim |
 | `NOME_ONG` | Nome da ONG, usado nos e-mails | Para e-mail |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Dados do e-mail que envia os avisos (veja `GUIA-EMAIL-CASTRACAO.md`) | Para e-mail |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Dados do e-mail que envia os avisos, convites e recuperação de senha (veja a Parte 7-B) | Sim, para convites e recuperar senha |
 | `EMAIL_REMETENTE` | Ex.: `"SIGOA <email-da-ong@gmail.com>"` | Para e-mail |
 | `EMAIL_GESTOR` | E-mail(s) da gestão, separados por vírgula | Para e-mail |
 
@@ -88,7 +92,37 @@ Como as fotos funcionam: no cadastro do animal, o sistema reduz cada foto no nav
 4. Abra o site, faça login e confira as telas.
 5. Funcionando, rode o `seguranca-login.sql` (Parte 3, ordem 4) e teste o login de novo.
 
-Para novos usuários, repita o passo 1. Todo usuário vê e edita tudo.
+6. Rode o `usuarios-admin.sql` (Parte 3, ordem 4). **O primeiro usuário vira administrador.** Depois, rode de novo o `seguranca-login.sql`.
+7. Faça login no site: o menu lateral deve mostrar **Usuários** (só o administrador vê).
+
+**Novos usuários:** o administrador abre **Usuários** e escolhe uma das opções:
+- **Convidar por e-mail**: a pessoa recebe um link único (vale 7 dias e só funciona uma vez) para escolher nome, usuário e senha.
+- **Criar usuário agora**: o administrador define usuário, e-mail e senha inicial.
+
+Todo usuário (que não é administrador) vê e edita tudo, **menos** criar ou remover usuários. O login aceita **usuário ou e-mail**. Quem já está logado troca a senha em **Alterar minha senha**.
+
+## Parte 7-B – Configurar o envio de e-mails (uma vez por instalação)
+
+O sistema envia **todos** os e-mails (recuperação de senha, convites e lembrete de castração) por **uma única conta de e-mail da ONG**. Quem instala o sistema configura isso **uma vez**. Os usuários não configuram nada.
+
+1. Escolha o e-mail que vai enviar (ex.: `email-da-ong@gmail.com`).
+2. No Gmail: ative a **verificação em duas etapas** e crie uma **senha de app** em `myaccount.google.com/apppasswords` (16 letras, use sem espaços).
+3. Na Vercel (*Settings → Environment Variables*), cadastre em **Production**:
+   - `SMTP_HOST` = `smtp.gmail.com`
+   - `SMTP_PORT` = `587`
+   - `SMTP_USER` = o e-mail que envia
+   - `SMTP_PASS` = a senha de app
+   - `EMAIL_REMETENTE` = `"SIGOA <email-da-ong@gmail.com>"`
+   - `SITE_URL` = o endereço do site
+4. Faça **Redeploy** (variáveis novas só valem em um novo deploy).
+5. Teste: na tela de login, clique em **Esqueci a senha** e informe um e-mail cadastrado. Confira a caixa de entrada e o spam.
+
+Observações:
+- Se cada ONG tem a sua própria instalação (Parte 10), cada uma configura o seu e-mail.
+- O Gmail limita os envios diários (em torno de 500), suficiente para uma ONG. No começo os e-mails podem cair no **spam**.
+- Se a senha do e-mail mudar, atualize `SMTP_PASS` e faça Redeploy.
+- Alternativa ao Gmail: Resend, Brevo ou Mailgun (planos grátis) funcionam com as mesmas variáveis `SMTP_*` e permitem usar um endereço com o domínio da ONG.
+- Se o SMTP não estiver configurado, os convites ainda são criados e a tela mostra o link para o administrador copiar e enviar.
 
 ## Parte 8 – Domínio próprio (opcional)
 
@@ -132,6 +166,8 @@ Para **rodar no seu computador com outro banco**: copie `.env.example` para `.en
 ## Parte 12 – Conferência final
 
 - [ ] Abrir o site em janela anônima: só aparece a tela de login.
+- [ ] Entrar, ver o menu **Usuários** (administrador) e enviar um convite de teste.
+- [ ] Na tela de login, **Esqueci a senha** envia o e-mail de recuperação.
 - [ ] Entrar, cadastrar um animal com uma foto e vê-la na janela de detalhes.
 - [ ] Mover um animal não castrado para **Adotado** em Adoções e conferir o e-mail (veja também o spam).
 - [ ] *Vercel → Settings → Cron Jobs*: a tarefa `/api/manter-ativo` aparece e executa sem erro.
@@ -146,6 +182,10 @@ Para **rodar no seu computador com outro banco**: copie `.env.example` para `.en
 | Login não funciona no site, mas funciona no computador | Falta o endereço do site em *Authentication → URL Configuration* ou as variáveis estão erradas. |
 | Telas vazias depois do `seguranca-login.sql` | Você não está logado ou o usuário não existe nesse banco. |
 | E-mail não chega | Veja `GUIA-EMAIL-CASTRACAO.md`: use senha de app, confira `EMAIL_GESTOR` e o spam. |
+| "A recuperação de senha ainda não foi configurada" | Falta `SUPABASE_SERVICE_ROLE_KEY` e/ou as variáveis `SMTP_*` na Vercel. Cadastre (Parte 7-B) e faça *Redeploy*. |
+| "Falta configurar SUPABASE_SERVICE_ROLE_KEY" na tela Usuários | A variável não existe no `.env.local` (computador) ou na Vercel. Cadastre e reinicie o servidor / faça Redeploy. |
+| Convite dá erro de permissão | A chave em `SUPABASE_SERVICE_ROLE_KEY` não é a **secret**. Troque pela `sb_secret_...`. |
+| Link do convite ou de recuperação "inválido ou expirou" | O link vale uma vez só (convite: 7 dias). Peça um novo. |
 | Projeto pausado no Supabase | Clique em **Restore** e confirme se o cron diário está ativo (Parte 9). |
 
 Feito por Mateus Frantz Schmidt
