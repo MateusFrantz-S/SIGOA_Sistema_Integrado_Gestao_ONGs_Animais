@@ -13,10 +13,10 @@ import { useTamanhoPaginaAnimais } from './useTamanhoPagina'
 import { FILTROS_VAZIOS, FiltrosAnimal, passaFiltro } from '@/utils/animais'
 
 export default function AnimaisLista({
-  animais, historicoPorAnimal, tipos, statusOpcoes, etapaPorAnimal, capaPorAnimal,
+  animais, historicoPorAnimal, tipos, statusOpcoes, etapaPorAnimal, adotantePorAnimal, capaPorAnimal,
 }: {
   animais: any[]; historicoPorAnimal: Record<string, any[]>; tipos: Tipo[]; statusOpcoes: StatusOpcao[]
-  etapaPorAnimal: Record<string, string>; capaPorAnimal: Record<string, string>
+  etapaPorAnimal: Record<string, string>; adotantePorAnimal: Record<string, string>; capaPorAnimal: Record<string, string>
 }) {
   const [filtros, setFiltros] = useState<FiltrosAnimal>(FILTROS_VAZIOS)
   const [pagina, setPagina] = useState(1)
@@ -46,7 +46,7 @@ export default function AnimaisLista({
         {visiveis.map((a) => (
           <AnimalCard
             key={a.id} animal={a} historico={historicoPorAnimal[a.id] ?? []} tipos={tipos} statusOpcoes={statusOpcoes}
-            etapa={etapaPorAnimal[a.id]} capa={capaPorAnimal[a.id] ?? null}
+            etapa={etapaPorAnimal[a.id]} adotante={adotantePorAnimal[a.id]} capa={capaPorAnimal[a.id] ?? null}
           />
         ))}
       </div>
