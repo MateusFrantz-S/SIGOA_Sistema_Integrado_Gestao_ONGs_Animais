@@ -9,15 +9,16 @@ import EditarAnimalButton from './EditarAnimalButton'
 import { GaleriaFotos } from './FotosAnimal'
 import { tiposRegistro, RegistroMedico } from './HistoricoMedico'
 import type { StatusOpcao, Tipo } from './NovoAnimalForm'
+import AvatarAnimal from './AvatarAnimal'
+import { ETAPA_STATUS, especieIcone, especieCor } from '@/utils/animais'
 
-const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }
-const especieCor: Record<string, string> = { Gato: 'pink', Cachorro: 'cyan' }
 const br = (iso?: string | null) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') : '—')
 
 export default function AnimalCard({
-  animal: a, historico, tipos, statusOpcoes,
-}: { animal: any; historico: RegistroMedico[]; tipos: Tipo[]; statusOpcoes: StatusOpcao[] }) {
+  animal: a, historico, tipos, statusOpcoes, etapa, capa,
+}: { animal: any; historico: RegistroMedico[]; tipos: Tipo[]; statusOpcoes: StatusOpcao[]; etapa?: string; capa?: string | null }) {
   const [aberto, setAberto] = useState(false)
+  const status = etapa ? ETAPA_STATUS[etapa] : undefined
 
   const condicoes = (a.animal_condicoes ?? []).map((c: any) => ({
     key: c.id, id: c.id, tipo_condicao_id: c.tipo_condicao_id, status_id: c.status_id ?? '', observacoes: c.observacoes ?? '',
@@ -46,8 +47,9 @@ export default function AnimalCard({
         }}
         onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) setAberto(true) }}
       >
+        {status && <div className={`status-faixa ${status.cor}`}>{status.texto}</div>}
         <div className="top-row">
-          <div className="avatar">{especieIcone[a.especie] || '🐾'}</div>
+          <AvatarAnimal especie={a.especie} foto={capa} />
           <span className={`badge ${especieCor[a.especie] || 'purple'}`}>{a.especie}</span>
         </div>
         <h3>{a.nome}</h3>
@@ -70,7 +72,7 @@ export default function AnimalCard({
         <div className="modal-fundo aberto" onClick={(e) => { if (e.target === e.currentTarget) setAberto(false) }}>
           <div className="modal largo">
             <div className="modal-header">
-              <h2>{especieIcone[a.especie] || '🐾'} {a.nome}</h2>
+              <h2>{especieIcone[a.especie] || '🐾'} {a.nome}{status && <span className={`badge ${status.cor}`} style={{ marginLeft: 10, verticalAlign: 'middle' }}>{status.texto}</span>}</h2>
               <button className="modal-fechar" onClick={() => setAberto(false)}>✕</button>
             </div>
 

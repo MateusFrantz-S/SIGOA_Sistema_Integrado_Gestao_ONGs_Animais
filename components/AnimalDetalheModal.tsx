@@ -10,8 +10,8 @@ import EditarAnimalButton from './EditarAnimalButton'
 import { GaleriaFotos } from './FotosAnimal'
 import { tiposRegistro, RegistroMedico } from './HistoricoMedico'
 import type { StatusOpcao, Tipo } from './NovoAnimalForm'
+import { ETAPA_STATUS, especieIcone } from '@/utils/animais'
 
-const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }
 const br = (iso?: string | null) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') : '—')
 
 export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: string; aoFechar: () => void }) {
@@ -21,6 +21,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
   const [tipos, setTipos] = useState<Tipo[]>([])
   const [statusOpcoes, setStatusOpcoes] = useState<StatusOpcao[]>([])
   const [erro, setErro] = useState<string | null>(null)
+  const [etapa, setEtapa] = useState<string | null>(null)
 
   useEffect(() => {
     let ativo = true
@@ -32,6 +33,8 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
       if (!ativo) return
       if (error || !data) { setErro(error?.message ?? 'Animal não encontrado.'); return }
       setA(data)
+      const { data: ad } = await supabase.from('adocoes').select('etapa').eq('animal_id', animalId).limit(1).maybeSingle()
+      if (ativo) setEtapa((ad as any)?.etapa ?? null)
       const [h, t, s] = await Promise.all([
         supabase.from('historico_medico').select('id, data_registro, tipo, descricao, veterinario').eq('animal_id', animalId).order('data_registro', { ascending: false }),
         supabase.from('tipos_condicao').select('id, nome, categoria, especie_restricao, usa_status').order('nome'),
@@ -50,7 +53,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
     <div className="modal-fundo aberto" onClick={(e) => { if (e.target === e.currentTarget) aoFechar() }}>
       <div className="modal largo">
         <div className="modal-header">
-          <h2>{a ? `${especieIcone[a.especie] || '🐾'} ${a.nome}` : 'Cadastro do animal'}</h2>
+          <h2>{a ? `${especieIcone[a.especie] || '🐾'} ${a.nome}` : 'Cadastro do animal'}{etapa && ETAPA_STATUS[etapa] && <span className={`badge ${ETAPA_STATUS[etapa].cor}`} style={{ marginLeft: 10, verticalAlign: 'middle' }}>{ETAPA_STATUS[etapa].texto}</span>}</h2>
           <button className="modal-fechar" onClick={aoFechar}>✕</button>
         </div>
 

@@ -9,7 +9,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from './config'
 export async function atualizarSessao(request: NextRequest) {
   // Páginas e rotas que funcionam SEM login (recuperar senha, aceitar convite, entrar, cron).
   const p = request.nextUrl.pathname
-  const publicas = ['/esqueci-senha', '/auth/confirmar', '/api/entrar', '/api/esqueci-senha', '/api/convite/aceitar', '/api/manter-ativo']
+  const publicas = ['/esqueci-senha', '/auth/confirmar', '/api/entrar', '/api/esqueci-senha', '/api/convite/aceitar', '/api/manter-ativo', '/api/avisos-castracao']
   if (publicas.includes(p) || p.startsWith('/convite/')) return NextResponse.next()
 
   let resposta = NextResponse.next({ request })

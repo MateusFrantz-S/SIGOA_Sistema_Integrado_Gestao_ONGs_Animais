@@ -1,7 +1,64 @@
-/* SIGOA — estilos extras (login, usuários) */
+/* SIGOA — estilos extras (login, usuários, painel, filtros, páginas) */
 .aviso-ok{ color:var(--green,#50fa7b); font-size:13px; margin-bottom:14px; }
 .link-sutil{ color:var(--cyan,#8be9fd); text-decoration:underline; }
 .usuario-logado{ font-size:12px; opacity:.7; padding:8px 14px; }
 .tabela-usuarios{ width:100%; border-collapse:collapse; font-size:14px; }
 .tabela-usuarios th,.tabela-usuarios td{ text-align:left; padding:8px 10px; border-bottom:1px solid rgba(255,255,255,.08); }
 .link-copiar{ word-break:break-all; font-size:12px; opacity:.85; margin-top:8px; }
+
+/* cabeçalho de página com botão à direita */
+.page-header.com-acao{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+
+/* foto de capa no lugar do emoji */
+.avatar.com-foto{ width:56px; height:56px; padding:0; overflow:hidden; font-size:0; }
+.avatar.com-foto img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+/* faixa de status no topo do card */
+.status-faixa{ margin:-2px -2px 10px; padding:4px 10px; border-radius:8px; font-size:11.5px; font-weight:700; letter-spacing:.02em; text-align:center; }
+.status-faixa.green{ background:rgba(80,250,123,.16); color:var(--green,#50fa7b); }
+.status-faixa.orange{ background:rgba(255,184,108,.16); color:var(--orange,#ffb86c); }
+.status-faixa.cyan{ background:rgba(139,233,253,.16); color:var(--cyan,#8be9fd); }
+.status-faixa.purple{ background:rgba(189,147,249,.16); color:var(--purple,#bd93f9); }
+
+/* barra de pesquisa e filtros */
+.barra-filtros{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; align-items:center; }
+.barra-filtros .busca{ flex:1 1 240px; min-width:0; }
+.barra-filtros input, .barra-filtros select{
+  background:var(--surface,#343746); border:1px solid var(--border,#44475a); color:var(--text,#f8f8f2);
+  padding:9px 12px; border-radius:var(--radius-sm,8px); font-size:13px; font-family:inherit; max-width:100%;
+}
+.barra-filtros input:focus, .barra-filtros select:focus{ outline:none; border-color:var(--purple,#bd93f9); }
+
+/* paginação */
+.paginacao{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:18px; }
+.paginacao-botoes{ display:flex; align-items:center; gap:10px; font-size:13px; }
+.paginacao-info{ font-size:13px; color:var(--text-muted,#a3a8c3); margin-top:14px; }
+.paginacao .paginacao-info{ margin-top:0; }
+
+/* foto de capa na edição */
+.midia-item{ position:relative; }
+.midia-item.eh-capa{ outline:2px solid var(--yellow,#f1fa8c); border-radius:8px; }
+.midia-capa{ position:absolute; left:4px; bottom:4px; background:rgba(0,0,0,.7); color:var(--yellow,#f1fa8c); font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:6px; }
+.midia-definir-capa{ position:absolute; left:4px; bottom:4px; background:rgba(0,0,0,.65); color:#fff; border:none; font-size:10.5px; padding:2px 6px; border-radius:6px; cursor:pointer; }
+.midia-definir-capa:hover{ background:rgba(0,0,0,.85); color:var(--yellow,#f1fa8c); }
+
+/* painel (dashboard) */
+.dash-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-top:8px; }
+.dash-card{ background:var(--surface,#343746); border:1px solid var(--border,#44475a); border-radius:var(--radius,12px); padding:18px 20px; }
+.dash-card.dash-largo{ grid-column:1 / -1; }
+.dash-card h3{ font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted,#a3a8c3); margin-bottom:14px; }
+.barras{ display:flex; flex-direction:column; gap:10px; }
+.barra-linha{ display:grid; grid-template-columns:minmax(90px,170px) 1fr 34px; align-items:center; gap:10px; font-size:13px; }
+.barra-rotulo{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.barra-trilho{ background:var(--bg,#282a36); border-radius:999px; height:12px; overflow:hidden; }
+.barra-preench{ height:100%; border-radius:999px; min-width:4px; }
+.barra-preench.purple{ background:var(--purple,#bd93f9); }
+.barra-preench.pink{ background:var(--pink,#ff79c6); }
+.barra-preench.cyan{ background:var(--cyan,#8be9fd); }
+.barra-preench.green{ background:var(--green,#50fa7b); }
+.barra-preench.orange{ background:var(--orange,#ffb86c); }
+.barra-valor{ text-align:right; font-weight:700; }
+@media (max-width:640px){
+  .barra-linha{ grid-template-columns:minmax(70px,110px) 1fr 28px; }
+  .dash-grid{ grid-template-columns:1fr; }
+}

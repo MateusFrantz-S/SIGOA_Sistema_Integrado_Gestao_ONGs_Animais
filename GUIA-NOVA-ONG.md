@@ -37,9 +37,10 @@ Abra **SQL Editor → New query**. Para cada arquivo abaixo, **na ordem**, copie
 | 1 | `instalar-banco.sql` | Cria todas as tabelas (animais, pessoas, adoções, tratamentos, histórico médico, etc.) | Sempre, uma vez |
 | 2 | `fotos-animais.sql` | Cria a tabela `animal_fotos`, que guarda o link de cada foto | Sempre, uma vez |
 | 3 | `manter-ativo.sql` | Cria a função que impede o banco de ser pausado | Sempre, uma vez |
-| 4 | `usuarios-admin.sql` | Cria as tabelas de perfis e convites e define o **administrador** (o primeiro usuário) | Sempre, uma vez, **depois** de criar o primeiro usuário (Parte 7) |
-| 5 | `tratamento-unico.sql` | Impede no banco o mesmo animal ter dois tratamentos ativos | Opcional. Rode antes a consulta de duplicados que está no arquivo |
-| 6 | `seguranca-login.sql` | Fecha o banco: só usuários logados acessam | **Depois** de testar o login (Parte 7). Rode de novo sempre que um SQL novo criar tabela |
+| 4 | `atualizacao-v8.sql` | Cria a **foto de capa** do animal e o registro dos **avisos de castração** enviados por e-mail | Sempre, uma vez, depois do `fotos-animais.sql` |
+| 5 | `usuarios-admin.sql` | Cria as tabelas de perfis e convites e define o **administrador** (o primeiro usuário) | Sempre, uma vez, **depois** de criar o primeiro usuário (Parte 7) |
+| 6 | `tratamento-unico.sql` | Impede no banco o mesmo animal ter dois tratamentos ativos | Opcional. Rode antes a consulta de duplicados que está no arquivo |
+| 7 | `seguranca-login.sql` | Fecha o banco: só usuários logados acessam | **Depois** de testar o login (Parte 7). Rode de novo sempre que um SQL novo criar tabela |
 
 > O `seguranca-login.sql` pode ser rodado de novo quando quiser, inclusive depois de novos SQLs. Se rodar uma atualização que crie tabela nova, rode-o outra vez no final.
 > O arquivo `midia-animais.sql` é antigo (fotos e vídeos no Supabase) e foi substituído. Ignore-o.
@@ -72,7 +73,7 @@ Como as fotos funcionam: no cadastro do animal, o sistema reduz cada foto no nav
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL (Parte 4) | Sim |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave `sb_publishable_...` (Parte 4) | Sim |
 | `IMGBB_API_KEY` | Chave do imgbb (Parte 5) | Para fotos |
-| `CRON_SECRET` | Uma senha longa qualquer (16+ letras e números), inventada por você | Recomendada |
+| `CRON_SECRET` | Uma senha longa qualquer (16+ letras e números), inventada por você. A Vercel a envia sozinha nas tarefas diárias | **Sim**: sem ela os avisos de castração não são enviados |
 | `SUPABASE_SERVICE_ROLE_KEY` | Chave `sb_secret_...` (Parte 4). Só no servidor | Sim (usuários, convites, recuperar senha) |
 | `SITE_URL` | Endereço do site, ex.: `https://nome-do-projeto.vercel.app` (usado nos links dos e-mails) | Sim |
 | `NOME_ONG` | Nome da ONG, usado nos e-mails | Para e-mail |
@@ -90,9 +91,8 @@ Como as fotos funcionam: no cadastro do animal, o sistema reduz cada foto no nav
 2. Em **Authentication → Sign In / Providers**, desligue **Allow new users to sign up**, para que só quem você criar consiga entrar.
 3. Em **Authentication → URL Configuration**, coloque o endereço do site em **Site URL** e, em **Redirect URLs**, o mesmo endereço seguido de `/**`.
 4. Abra o site, faça login e confira as telas.
-5. Funcionando, rode o `seguranca-login.sql` (Parte 3, ordem 4) e teste o login de novo.
-
-6. Rode o `usuarios-admin.sql` (Parte 3, ordem 4). **O primeiro usuário vira administrador.** Depois, rode de novo o `seguranca-login.sql`.
+5. Funcionando, rode o `usuarios-admin.sql` (Parte 3, ordem 5). **O primeiro usuário vira administrador.**
+6. Depois rode o `seguranca-login.sql` (Parte 3, ordem 7) e teste o login de novo.
 7. Faça login no site: o menu lateral deve mostrar **Usuários** (só o administrador vê).
 
 **Novos usuários:** o administrador abre **Usuários** e escolhe uma das opções:
@@ -115,7 +115,16 @@ O sistema envia **todos** os e-mails (recuperação de senha, convites e lembret
    - `EMAIL_REMETENTE` = `"SIGOA <email-da-ong@gmail.com>"`
    - `SITE_URL` = o endereço do site
 4. Faça **Redeploy** (variáveis novas só valem em um novo deploy).
-5. Teste: na tela de login, clique em **Esqueci a senha** e informe um e-mail cadastrado. Confira a caixa de entrada e o spam.
+5. Cadastre também `EMAIL_GESTOR` (e-mail da pessoa responsável da ONG; vários separados por vírgula), `NOME_ONG` e `CRON_SECRET` (Parte 6).
+6. Teste: na tela de login, clique em **Esqueci a senha** e informe um e-mail cadastrado. Confira a caixa de entrada e o spam.
+
+### Avisos de castração por e-mail
+Para todo animal **adotado e ainda não castrado**, o adotante (se tiver e-mail cadastrado) e a pessoa responsável da ONG (`EMAIL_GESTOR`) recebem o **mesmo e-mail**, com botões para **Google Agenda** e **Outlook** e o arquivo `.ics`, em três momentos:
+1. **Assim que o animal é adotado** (ao mover o card para *Adotado*).
+2. **2 semanas antes** da data prevista de castração.
+3. **No dia** da data prevista.
+
+O de 2 semanas e o do dia são enviados por uma tarefa automática diária da Vercel (`/api/avisos-castracao`, às 8h de Brasília). Cada aviso é enviado uma única vez. Se o animal for castrado (marque *Castrado* no cadastro) antes da data, os avisos param. Para depender só do `vercel.json` já incluído no código, não é preciso configurar mais nada além das variáveis acima e do `SUPABASE_SERVICE_ROLE_KEY`.
 
 Observações:
 - Se cada ONG tem a sua própria instalação (Parte 10), cada uma configura o seu e-mail.
@@ -137,7 +146,7 @@ Observações:
 
 ## Parte 9 – Impedir que o sistema seja desligado
 
-- **Banco (Supabase):** no plano grátis, o projeto é pausado após 7 dias sem uso. O arquivo `vercel.json` do código já agenda uma chamada **diária** à rota `/api/manter-ativo`, que consulta a função criada pelo `manter-ativo.sql`. Para funcionar: (1) rode o `manter-ativo.sql`; (2) faça o deploy de produção; (3) opcionalmente cadastre `CRON_SECRET` (a Vercel envia a senha sozinha nas chamadas agendadas). Para conferir: *Vercel → Project → Settings → Cron Jobs* (deve listar a tarefa; o botão **Run** executa na hora) ou abra `https://SEU-SITE/api/manter-ativo` (se tiver `CRON_SECRET`, o navegador receberá "Não autorizado", o que é esperado).
+- **Banco (Supabase):** no plano grátis, o projeto é pausado após 7 dias sem uso. O arquivo `vercel.json` do código já agenda duas tarefas **diárias**: `/api/manter-ativo` (banco) e `/api/avisos-castracao` (e-mails de castração). A primeira chama, que consulta a função criada pelo `manter-ativo.sql`. Para funcionar: (1) rode o `manter-ativo.sql`; (2) faça o deploy de produção; (3) opcionalmente cadastre `CRON_SECRET` (a Vercel envia a senha sozinha nas chamadas agendadas). Para conferir: *Vercel → Project → Settings → Cron Jobs* (deve listar a tarefa; o botão **Run** executa na hora) ou abra `https://SEU-SITE/api/manter-ativo` (se tiver `CRON_SECRET`, o navegador receberá "Não autorizado", o que é esperado).
 - **Site (Vercel):** a Vercel não desliga sites por inatividade; o site responde sempre. A primeira visita depois de um tempo parado pode levar 1 ou 2 segundos a mais.
 - No plano grátis da Vercel, tarefas agendadas rodam no máximo uma vez por dia, o que basta. Se o banco chegar a ser pausado, abra o painel do Supabase e clique em **Restore**.
 
@@ -170,7 +179,9 @@ Para **rodar no seu computador com outro banco**: copie `.env.example` para `.en
 - [ ] Na tela de login, **Esqueci a senha** envia o e-mail de recuperação.
 - [ ] Entrar, cadastrar um animal com uma foto e vê-la na janela de detalhes.
 - [ ] Mover um animal não castrado para **Adotado** em Adoções e conferir o e-mail (veja também o spam).
-- [ ] *Vercel → Settings → Cron Jobs*: a tarefa `/api/manter-ativo` aparece e executa sem erro.
+- [ ] *Vercel → Settings → Cron Jobs*: as tarefas `/api/manter-ativo` e `/api/avisos-castracao` aparecem e executam sem erro (botão **Run**).
+- [ ] Cadastrar um animal com foto, escolher a foto de **capa** (⭐) e vê-la no card no lugar do emoji.
+- [ ] Painel geral mostra os números e o gráfico de animais por raça.
 - [ ] O arquivo `.env.local` **não** está no GitHub.
 
 ## Problemas comuns
@@ -186,6 +197,8 @@ Para **rodar no seu computador com outro banco**: copie `.env.example` para `.en
 | "Falta configurar SUPABASE_SERVICE_ROLE_KEY" na tela Usuários | A variável não existe no `.env.local` (computador) ou na Vercel. Cadastre e reinicie o servidor / faça Redeploy. |
 | Convite dá erro de permissão | A chave em `SUPABASE_SERVICE_ROLE_KEY` não é a **secret**. Troque pela `sb_secret_...`. |
 | Link do convite ou de recuperação "inválido ou expirou" | O link vale uma vez só (convite: 7 dias). Peça um novo. |
+| Aviso "A foto de capa ainda não foi ativada" | Rode o `atualizacao-v8.sql` (Parte 3). |
+| Aviso de 2 semanas / do dia não chega | Confira `CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_*` e `EMAIL_GESTOR` na Vercel, o Redeploy, e rode a tarefa em *Settings → Cron Jobs → Run*. O adotante precisa ter e-mail no cadastro (senão só a gestão recebe) e o animal precisa estar em *Adotado* e não castrado. |
 | Projeto pausado no Supabase | Clique em **Restore** e confirme se o cron diário está ativo (Parte 9). |
 
 Feito por Mateus Frantz Schmidt

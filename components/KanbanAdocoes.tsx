@@ -6,12 +6,15 @@ import { createClient } from '@/utils/supabase/client'
 import { useKanbanDrag, acabouDeArrastar } from './useKanbanDrag'
 import AnimalDetalheModal from './AnimalDetalheModal'
 import ModalVincularPessoa from './ModalVincularPessoa'
+import AvatarAnimal from './AvatarAnimal'
+import FiltrosAnimalBar from './FiltrosAnimalBar'
+import { FILTROS_VAZIOS, FiltrosAnimal, passaFiltro, especieCor } from '@/utils/animais'
 
 type Adocao = {
   id: string
   etapa: string
   pessoa_id: string | null
-  animais: { id: string; nome: string; especie: string; raca: string | null; descricao: string | null; castrado: boolean; data_nascimento_estimada: string | null; data_castracao_prevista: string | null } | null
+  animais: { id: string; nome: string; especie: string; raca: string | null; cor?: string | null; descricao: string | null; castrado: boolean; data_nascimento_estimada: string | null; data_castracao_prevista: string | null; animal_condicoes?: any[] } | null
   pessoas: { id: string; nome: string } | null
 }
 type Pessoa = { id: string; nome: string; cargos: string }
@@ -22,10 +25,8 @@ const colunas = [
   { chave: 'em_processo_adocao', titulo: 'Em processo de adoção' },
   { chave: 'adotado', titulo: 'Adotado' },
 ]
-const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }
-const especieCor: Record<string, string> = { Gato: 'pink', Cachorro: 'cyan' }
 
-export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }: { adocoes: Adocao[]; pessoasAdotantes: Pessoa[] }) {
+export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes, capaPorAnimal = {} }: { adocoes: Adocao[]; pessoasAdotantes: Pessoa[]; capaPorAnimal?: Record<string, string> }) {
   const router = useRouter()
   const supabase = createClient()
   const [detalheId, setDetalheId] = useState<string | null>(null)
@@ -35,6 +36,7 @@ export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }
   useEffect(() => { setAdocoes(adocoesProp) }, [adocoesProp])
   const [erro, setErro] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [filtros, setFiltros] = useState<FiltrosAnimal>(FILTROS_VAZIOS)
 
   async function moverPara(adocaoId: string, novaEtapa: string) {
     if (!adocaoId) return
@@ -67,9 +69,10 @@ export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }
     <>
       {erro && <p className="erro-form" style={{ marginBottom: 12 }}>{erro}</p>}
       {aviso && <p style={{ marginBottom: 12, color: 'var(--text-muted)', fontSize: 13 }}>✉️ {aviso}</p>}
+      <FiltrosAnimalBar animais={adocoes.map((x) => x.animais).filter(Boolean)} filtros={filtros} aoMudar={setFiltros} />
       <div className="kanban">
         {colunas.map((col) => {
-          const lista = adocoes.filter((ad) => ad.etapa === col.chave)
+          const lista = adocoes.filter((ad) => ad.etapa === col.chave && ad.animais && passaFiltro(ad.animais, filtros))
           return (
             <div
               className="kanban-col"
@@ -92,7 +95,7 @@ export default function KanbanAdocoes({ adocoes: adocoesProp, pessoasAdotantes }
                   >
                     <div className="top-row">
                     <span className="drag-handle" title="Arraste para mover">⠿</span>
-                      <div className="avatar">{especieIcone[a.especie] || '🐾'}</div>
+                      <AvatarAnimal especie={a.especie} foto={capaPorAnimal[a.id]} />
                       <span className={`badge ${especieCor[a.especie] || 'purple'}`}>{a.especie}</span>
                     </div>
                     <h3>{a.nome}</h3>

@@ -52,6 +52,7 @@ export default function NovoAnimalForm({
   const [rascunhoHistorico, setRascunhoHistorico] = useState<RegistroMedico[]>([])
   const [chaveHistorico, setChaveHistorico] = useState(0)
   const [rascunhoFotos, setRascunhoFotos] = useState<File[]>([])
+  const [capaFotos, setCapaFotos] = useState<number | null>(null)
   const [chaveFotos, setChaveFotos] = useState(0)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -123,7 +124,7 @@ export default function NovoAnimalForm({
         if (eh) { setSalvando(false); setErro('Animal salvo, mas o histórico médico não foi gravado: ' + eh.message); router.refresh(); return }
       }
       if (rascunhoFotos.length > 0) {
-        const msg = await enviarFotos(supabase, data.id, rascunhoFotos)
+        const msg = await enviarFotos(supabase, data.id, rascunhoFotos, capaFotos)
         if (msg) { setSalvando(false); setErro('Animal salvo, mas as fotos não foram enviadas: ' + msg + ' (abra o animal e use Editar para tentar de novo).'); router.refresh(); return }
       }
     }
@@ -151,7 +152,7 @@ export default function NovoAnimalForm({
       setForm({ nome: '', especie: 'Gato', raca: '', cor: '', data_nascimento_estimada: '', data_resgate: '', local_resgate: '', descricao: '', castrado: false, data_castracao_realizada: '' })
       setCondicoes([]); setPrevista(calcularDataCastracao(null)); setPrevistaManual(false)
       setRascunhoHistorico([]); setChaveHistorico((k) => k + 1)
-      setRascunhoFotos([]); setChaveFotos((k) => k + 1)
+      setRascunhoFotos([]); setCapaFotos(null); setChaveFotos((k) => k + 1)
     }
     router.refresh()
     aoConcluir?.()
@@ -243,7 +244,7 @@ export default function NovoAnimalForm({
         </div>
         <div className="field full">
           <label>Fotos</label>
-          <FotosAnimal key={chaveFotos} animalId={animal?.id} aoMudarRascunho={setRascunhoFotos} />
+          <FotosAnimal key={chaveFotos} animalId={animal?.id} aoMudarRascunho={(arquivos, capa) => { setRascunhoFotos(arquivos); setCapaFotos(capa) }} />
         </div>
         <div className="field full">
           <label>Histórico médico</label>

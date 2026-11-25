@@ -5,11 +5,12 @@ Sistema web gratuito e de código aberto para ONGs de resgate de animais.
 
 ## O que faz
 
-- **Cadastro de animais**, com **fotos**, doenças/deficiências, castração (a data prevista é calculada sozinha) e **histórico médico**
+- **Painel geral** com dashboard (animais por raça, espécie, status, castração e adoções por mês)
+- **Cadastro de animais**, com **fotos** (e foto de capa), status, doenças/deficiências, castração (a data prevista é calculada sozinha) e **histórico médico**, com pesquisa, filtros e páginas
 - **Controle clínico** (kanban arrastável)
 - **Adoções** (kanban arrastável), com vínculo de adotante e lembrete de castração
 - **Pessoas** (cadastro único com um ou mais cargos: adotante, fornecedor...)
-- **Aviso por e-mail** (adotante e gestão) sobre a castração, com lembrete para Google Agenda e Outlook
+- **Avisos por e-mail** (adotante e gestão) sobre a castração: ao adotar, 2 semanas antes e no dia, com lembrete para Google Agenda e Outlook
 - **Login obrigatório**: só usuários criados pelo administrador acessam
 - Funciona no computador e no celular
 
@@ -22,8 +23,8 @@ Next.js (App Router) · TypeScript · Supabase (PostgreSQL + login) · fotos no 
 1. Crie um projeto grátis em [supabase.com](https://supabase.com).
 2. No SQL Editor do Supabase, cole e execute `banco-de-dados/instalar-banco.sql`.
 3. Em *Authentication → Users → Add user*, crie seu usuário (marque *Auto Confirm User*) e, em *Sign In / Providers*, desligue *Allow new users to sign up*.
-4. Execute também `banco-de-dados/fotos-animais.sql` e `banco-de-dados/manter-ativo.sql`, e por último `banco-de-dados/seguranca-login.sql` (fecha o banco para visitantes).
-5. Baixe este código, copie `.env.example` para `.env.local` e preencha com a *Project URL* e a chave *publishable* (`sb_publishable_...`) do seu projeto. **Nunca use a chave `secret`.**
+4. Execute também `fotos-animais.sql`, `manter-ativo.sql`, `atualizacao-v8.sql` e `usuarios-admin.sql`, e por último `seguranca-login.sql` (fecha o banco para visitantes), todos em `banco-de-dados/`.
+5. Baixe este código, copie `.env.example` para `.env.local` e preencha com a *Project URL* e a chave *publishable* (`sb_publishable_...`) do seu projeto. A chave `secret` vai **só** em `SUPABASE_SERVICE_ROLE_KEY` (servidor), nunca com `NEXT_PUBLIC_` e nunca no GitHub.
 6. Rode:
    ```bash
    npm install

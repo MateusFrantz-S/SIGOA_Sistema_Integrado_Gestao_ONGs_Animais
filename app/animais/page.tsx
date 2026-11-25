@@ -1,7 +1,7 @@
 // Local no projeto: app/animais/page.tsx (SUBSTITUA o arquivo existente)
 import { createClient } from '@/utils/supabase/server'
-import NovoAnimalForm from '@/components/NovoAnimalForm'
-import AnimalCard from '@/components/AnimalCard'
+import AnimaisLista from '@/components/AnimaisLista'
+import { buscarCapas } from '@/utils/capas'
 
 export default async function AnimaisPage() {
   const supabase = await createClient()
@@ -19,21 +19,17 @@ export default async function AnimaisPage() {
   const historicoPorAnimal: Record<string, any[]> = {}
   for (const h of (historicoTodos ?? []) as any[]) (historicoPorAnimal[h.animal_id] ||= []).push(h)
 
+  // Status de cada animal (etapa no quadro de Adoções) e foto de capa
+  const { data: adocoes } = await supabase.from('adocoes').select('animal_id, etapa')
+  const etapaPorAnimal: Record<string, string> = {}
+  for (const ad of (adocoes ?? []) as any[]) etapaPorAnimal[ad.animal_id] = ad.etapa
+  const capaPorAnimal = await buscarCapas(supabase)
+
   return (
-    <>
-      <div className="page-header">
-        <h1>Cadastro de animal</h1>
-        <p>Preencha as informações do animal resgatado</p>
-      </div>
-
-      <NovoAnimalForm tipos={tipos ?? []} statusOpcoes={statusOpcoes ?? []} />
-
-      <div className="section-title">Animais cadastrados</div>
-      <div className="animal-grid">
-        {animais?.map((a: any) => (
-          <AnimalCard key={a.id} animal={a} historico={historicoPorAnimal[a.id] ?? []} tipos={tipos ?? []} statusOpcoes={statusOpcoes ?? []} />
-        ))}
-      </div>
-    </>
+    <AnimaisLista
+      animais={(animais ?? []) as any[]} historicoPorAnimal={historicoPorAnimal}
+      tipos={tipos ?? []} statusOpcoes={statusOpcoes ?? []}
+      etapaPorAnimal={etapaPorAnimal} capaPorAnimal={capaPorAnimal}
+    />
   )
 }

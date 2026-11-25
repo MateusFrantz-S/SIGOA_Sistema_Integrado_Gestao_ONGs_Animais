@@ -1,51 +1,73 @@
-// Local no projeto: app/page.tsx (SUBSTITUA o arquivo existente —
-// é o mesmo arquivo que hoje mostra a tela de Categorias; a tela de
-// Categorias continua existindo em app/categorias/page.tsx)
+// Local no projeto: app/page.tsx (SUBSTITUA o arquivo existente)
+// Painel geral: só o dashboard com os números da ONG (sem lista de animais).
 import { createClient } from '@/utils/supabase/server'
-import AnimalResumoCard from '@/components/AnimalResumoCard'
+import BarrasHorizontais, { ItemBarra } from '@/components/BarrasHorizontais'
+import { ETAPA_STATUS } from '@/utils/animais'
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
 export default async function DashboardPage() {
   const supabase = await createClient()
 
-  const { count: totalAnimais } = await supabase
-    .from('animais').select('*', { count: 'exact', head: true })
+  const { data: animaisRaw } = await supabase.from('animais').select('id, especie, raca, castrado')
+  const animais = (animaisRaw ?? []) as { id: string; especie: string; raca: string | null; castrado: boolean }[]
 
   const { count: emTratamento } = await supabase
     .from('tratamentos').select('*', { count: 'exact', head: true })
     .in('etapa', ['triagem', 'em_tratamento'])
 
-  const { count: emProcessoAdocao } = await supabase
-    .from('adocoes').select('*', { count: 'exact', head: true })
-    .eq('etapa', 'em_processo_adocao')
+  const { data: adocoesRaw } = await supabase.from('adocoes').select('animal_id, etapa, data_adocao')
+  const adocoes = (adocoesRaw ?? []) as { animal_id: string; etapa: string; data_adocao: string | null }[]
 
-  const inicioMes = new Date()
-  inicioMes.setDate(1)
-  const { count: adotadosMes } = await supabase
-    .from('adocoes').select('*', { count: 'exact', head: true })
-    .eq('etapa', 'adotado')
-    .gte('data_adocao', inicioMes.toISOString().slice(0, 10))
+  const emProcessoAdocao = adocoes.filter((a) => a.etapa === 'em_processo_adocao').length
+  const hoje = new Date()
+  const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10)
+  const adotadosMes = adocoes.filter((a) => a.etapa === 'adotado' && a.data_adocao && a.data_adocao >= inicioMes).length
 
-  // Animais aguardando adoção: busca a partir de "adocoes" (toda vez que
-  // um animal é cadastrado, o gatilho do banco já cria essa linha) e traz
-  // junto os dados do animal (animais é uma tabela relacionada por FK).
-  const { data: aguardando } = await supabase
-    .from('adocoes')
-    .select('animal_id, animais(id, nome, especie, raca, descricao, castrado)')
-    .eq('etapa', 'aguardando_adocao')
+  // Por status
+  const porStatus: ItemBarra[] = Object.entries(ETAPA_STATUS).map(([etapa, s]) => ({
+    rotulo: s.texto, valor: adocoes.filter((a) => a.etapa === etapa).length, cor: s.cor,
+  }))
 
-  // Animais em tratamento clínico (etapa da adoção sincronizada com o Controle clínico)
-  const { data: emClinico } = await supabase
-    .from('adocoes')
-    .select('animal_id, animais(id, nome, especie, raca, descricao, castrado)')
-    .eq('etapa', 'em_tratamento_clinico')
+  // Por espécie
+  const contaEspecie: Record<string, number> = {}
+  for (const a of animais) contaEspecie[a.especie] = (contaEspecie[a.especie] ?? 0) + 1
+  const porEspecie: ItemBarra[] = Object.entries(contaEspecie).sort((x, y) => y[1] - x[1])
+    .map(([e, v]) => ({ rotulo: e === 'Gato' ? 'Gatos' : e === 'Cachorro' ? 'Cachorros' : e, valor: v, cor: e === 'Gato' ? 'pink' : e === 'Cachorro' ? 'cyan' : 'purple' }))
 
-  // Animais adotados: os 12 mais recentes, com o nome do adotante
-  const { data: adotados, count: totalAdotados } = await supabase
-    .from('adocoes')
-    .select('animal_id, data_adocao, animais(id, nome, especie, raca, descricao, castrado), pessoas(nome)', { count: 'exact' })
-    .eq('etapa', 'adotado')
-    .order('data_adocao', { ascending: false, nullsFirst: false })
-    .limit(12)
+  // Por raça (separada por espécie)
+  const contaRaca = new Map<string, { rotulo: string; valor: number; especie: string }>()
+  for (const a of animais) {
+    const nome = (a.raca ?? '').trim() || 'Sem raça definida'
+    const chave = `${a.especie}|${nome.toLowerCase()}`
+    const atual = contaRaca.get(chave)
+    if (atual) atual.valor += 1
+    else contaRaca.set(chave, { rotulo: `${nome} · ${a.especie}`, valor: 1, especie: a.especie })
+  }
+  const racasOrdenadas = Array.from(contaRaca.values()).sort((x, y) => y.valor - x.valor || x.rotulo.localeCompare(y.rotulo, 'pt-BR'))
+  const MAX_RACAS = 12
+  const porRaca: ItemBarra[] = racasOrdenadas.slice(0, MAX_RACAS).map((r) => ({ rotulo: r.rotulo, valor: r.valor, cor: r.especie === 'Gato' ? 'pink' : r.especie === 'Cachorro' ? 'cyan' : 'purple' }))
+  const resto = racasOrdenadas.slice(MAX_RACAS).reduce((s, r) => s + r.valor, 0)
+  if (resto > 0) porRaca.push({ rotulo: `Outras (${racasOrdenadas.length - MAX_RACAS} raças)`, valor: resto, cor: 'purple' })
+
+  // Castração
+  const castrados = animais.filter((a) => a.castrado).length
+  const porCastracao: ItemBarra[] = [
+    { rotulo: 'Castrados', valor: castrados, cor: 'green' },
+    { rotulo: 'Não castrados', valor: animais.length - castrados, cor: 'orange' },
+  ]
+
+  // Adoções nos últimos 6 meses
+  const ultimos: ItemBarra[] = []
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1)
+    const chave = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+    ultimos.push({
+      rotulo: `${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`,
+      valor: adocoes.filter((a) => a.etapa === 'adotado' && a.data_adocao?.startsWith(chave)).length,
+      cor: 'green',
+    })
+  }
 
   return (
     <>
@@ -55,44 +77,19 @@ export default async function DashboardPage() {
       </div>
 
       <div className="stats-grid">
-        <div className="stat-card purple"><p>Animais cadastrados</p><div className="num">{totalAnimais ?? 0}</div></div>
+        <div className="stat-card purple"><p>Animais cadastrados</p><div className="num">{animais.length}</div></div>
         <div className="stat-card cyan"><p>Em tratamento</p><div className="num">{emTratamento ?? 0}</div></div>
-        <div className="stat-card pink"><p>Em processo de adoção</p><div className="num">{emProcessoAdocao ?? 0}</div></div>
-        <div className="stat-card green"><p>Adotados este mês</p><div className="num">{adotadosMes ?? 0}</div></div>
+        <div className="stat-card pink"><p>Em processo de adoção</p><div className="num">{emProcessoAdocao}</div></div>
+        <div className="stat-card green"><p>Adotados este mês</p><div className="num">{adotadosMes}</div></div>
       </div>
 
-      <div className="section-title">Aguardando adoção</div>
-      <div className="animal-grid">
-        {aguardando && aguardando.length > 0 ? (
-          aguardando.map((item: any) => item.animais ? <AnimalResumoCard key={item.animais.id} animal={item.animais} /> : null)
-        ) : (
-          <p>Nenhum animal aguardando adoção no momento.</p>
-        )}
+      <div className="dash-grid">
+        <section className="dash-card"><h3>Animais por raça</h3><BarrasHorizontais itens={porRaca} vazio="Nenhum animal cadastrado." /></section>
+        <section className="dash-card"><h3>Animais por status</h3><BarrasHorizontais itens={porStatus} vazio="Nenhum animal cadastrado." /></section>
+        <section className="dash-card"><h3>Animais por espécie</h3><BarrasHorizontais itens={porEspecie} vazio="Nenhum animal cadastrado." /></section>
+        <section className="dash-card"><h3>Castração</h3><BarrasHorizontais itens={porCastracao} vazio="Nenhum animal cadastrado." /></section>
+        <section className="dash-card dash-largo"><h3>Adoções nos últimos 6 meses</h3><BarrasHorizontais itens={ultimos} vazio="Nenhuma adoção registrada ainda." /></section>
       </div>
-
-      <div className="section-title" style={{ marginTop: 28 }}>Em tratamento clínico</div>
-      <div className="animal-grid">
-        {emClinico && emClinico.length > 0 ? (
-          emClinico.map((item: any) => item.animais ? <AnimalResumoCard key={item.animais.id} animal={item.animais} /> : null)
-        ) : (
-          <p>Nenhum animal em tratamento clínico no momento.</p>
-        )}
-      </div>
-
-      <div className="section-title" style={{ marginTop: 28 }}>Adotados</div>
-      <div className="animal-grid">
-        {adotados && adotados.length > 0 ? (
-          adotados.map((item: any) => {
-            if (!item.animais) return null
-            const quando = item.data_adocao ? new Date(item.data_adocao + 'T00:00:00').toLocaleDateString('pt-BR') : null
-            const rodape = [item.pessoas?.nome ? `Adotado por ${item.pessoas.nome}` : 'Adotado', quando].filter(Boolean).join(' · ')
-            return <AnimalResumoCard key={item.animais.id} animal={item.animais} rodape={rodape} />
-          })
-        ) : (
-          <p>Nenhum animal adotado ainda.</p>
-        )}
-      </div>
-      {(totalAdotados ?? 0) > 12 && <p style={{ marginTop: 10, fontSize: 13 }}>Mostrando os 12 adotados mais recentes, de {totalAdotados}.</p>}
     </>
   )
 }

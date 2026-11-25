@@ -2,13 +2,14 @@
 import { createClient } from '@/utils/supabase/server'
 import KanbanClinico from '@/components/KanbanClinico'
 import IniciarTratamentoForm from '@/components/IniciarTratamentoForm'
+import { buscarCapas } from '@/utils/capas'
 
 export default async function ClinicoPage() {
   const supabase = await createClient()
 
   const { data: tratamentosBrutos } = await supabase
     .from('tratamentos')
-    .select('id, etapa, atualizado_em, animais(id, nome, especie, raca, descricao, castrado, data_nascimento_estimada, data_castracao_prevista)')
+    .select('id, etapa, atualizado_em, animais(id, nome, especie, raca, cor, descricao, castrado, data_nascimento_estimada, data_castracao_prevista, animal_condicoes(tipos_condicao(nome)))')
 
   // Regras do quadro:
   // 1) um animal só aparece UMA vez (se houver mais de um cartão, vale o ativo mais recente);
@@ -49,6 +50,8 @@ export default async function ClinicoPage() {
   const { data: pessoasTodas } = await supabase.from('vw_pessoas_com_cargos').select('*').order('nome')
   const pessoasAdotantes = (pessoasTodas ?? []).filter((p: any) => (p.cargos as string)?.includes('Adotante'))
 
+  const capaPorAnimal = await buscarCapas(supabase)
+
   return (
     <>
       <div className="page-header">
@@ -58,7 +61,7 @@ export default async function ClinicoPage() {
 
       <IniciarTratamentoForm animaisSemTratamento={animaisSemTratamento} />
 
-      <KanbanClinico tratamentos={(tratamentos ?? []) as any} adocaoPorAnimal={adocaoPorAnimal} pessoasAdotantes={pessoasAdotantes} />
+      <KanbanClinico tratamentos={(tratamentos ?? []) as any} adocaoPorAnimal={adocaoPorAnimal} pessoasAdotantes={pessoasAdotantes} capaPorAnimal={capaPorAnimal} />
     </>
   )
 }

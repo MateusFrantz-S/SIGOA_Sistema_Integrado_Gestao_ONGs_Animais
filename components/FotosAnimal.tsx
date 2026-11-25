@@ -11,12 +11,14 @@
 // (o link para apagar de lá fica em animal_fotos.delete_url).
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 
 const SQL_AVISO = 'As fotos ainda não foram ativadas no banco — rode o arquivo banco-de-dados/fotos-animais.sql no SQL Editor do Supabase.'
+const SQL_CAPA = 'A foto de capa ainda não foi ativada — rode o arquivo banco-de-dados/atualizacao-v8.sql no SQL Editor do Supabase.'
 const MAX_LADO = 1600
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-type Foto = { id: string; url: string; url_miniatura: string | null; nome_arquivo: string | null }
+type Foto = { id: string; url: string; url_miniatura: string | null; nome_arquivo: string | null; capa?: boolean }
 type Rascunho = { id: string; file: File; url: string }
 
 /** Reduz a foto (maior lado = 1600 px) e converte para JPEG. Isso mantém o envio abaixo de 4 MB. */
@@ -35,9 +37,10 @@ async function reduzir(file: File): Promise<File> {
   return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' })
 }
 
-/** Envia as fotos ao imgbb e grava os endereços no banco. Devolve a mensagem de erro (ou null). */
-export async function enviarFotos(supabase: ReturnType<typeof createClient>, animalId: string, arquivos: File[]): Promise<string | null> {
-  for (const original of arquivos) {
+/** Envia as fotos ao imgbb e grava os endereços no banco. indiceCapa = qual das fotos vira a capa. Devolve a mensagem de erro (ou null). */
+export async function enviarFotos(supabase: ReturnType<typeof createClient>, animalId: string, arquivos: File[], indiceCapa: number | null = null): Promise<string | null> {
+  for (let i = 0; i < arquivos.length; i++) {
+    const original = arquivos[i]
     try {
       const f = await reduzir(original)
       const form = new FormData(); form.append('foto', f)
@@ -46,8 +49,9 @@ export async function enviarFotos(supabase: ReturnType<typeof createClient>, ani
       if (!r.ok) return j.erro || `Erro ao enviar "${original.name}".`
       const { error } = await supabase.from('animal_fotos').insert({
         animal_id: animalId, url: j.url, url_miniatura: j.url_miniatura, delete_url: j.delete_url, nome_arquivo: original.name,
+        ...(indiceCapa === i ? { capa: true } : {}),
       })
-      if (error) return error.message.includes('animal_fotos') ? SQL_AVISO : error.message
+      if (error) return error.message.includes('capa') ? SQL_CAPA : error.message.includes('animal_fotos') ? SQL_AVISO : error.message
     } catch (e: any) {
       return e?.message ?? 'Erro ao enviar a foto.'
     }
@@ -64,7 +68,8 @@ function useFotos(animalId?: string, recarregar = 0) {
     if (!animalId) return
     let ativo = true
     ;(async () => {
-      const { data, error } = await supabase.from('animal_fotos').select('id, url, url_miniatura, nome_arquivo').eq('animal_id', animalId).order('criado_em')
+      let { data, error }: { data: any[] | null; error: any } = await supabase.from('animal_fotos').select('id, url, url_miniatura, nome_arquivo, capa').eq('animal_id', animalId).order('criado_em')
+      if (error) { const r = await supabase.from('animal_fotos').select('id, url, url_miniatura, nome_arquivo').eq('animal_id', animalId).order('criado_em'); data = r.data; error = r.error } // coluna capa ainda não criada
       if (!ativo) return
       if (error) setErro(error.message.includes('animal_fotos') ? SQL_AVISO : error.message)
       else { setItens((data ?? []) as Foto[]); setErro(null) }
@@ -76,13 +81,15 @@ function useFotos(animalId?: string, recarregar = 0) {
   return { itens, erro, carregando }
 }
 
-function Miniatura({ url, grande, nome, aoRemover }: { url: string; grande?: string; nome?: string | null; aoRemover?: () => void }) {
+function Miniatura({ url, grande, nome, aoRemover, capa, aoDefinirCapa }: { url: string; grande?: string; nome?: string | null; aoRemover?: () => void; capa?: boolean; aoDefinirCapa?: () => void }) {
   return (
-    <div className="midia-item">
+    <div className={`midia-item ${capa ? 'eh-capa' : ''}`}>
       <a href={grande ?? url} target="_blank" rel="noreferrer" title={nome ?? 'Abrir foto'}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt={nome ?? 'Foto do animal'} loading="lazy" />
       </a>
+      {capa && <span className="midia-capa">Capa</span>}
+      {aoDefinirCapa && !capa && <button type="button" className="midia-definir-capa" onClick={aoDefinirCapa} title="Usar como foto de capa">⭐ Capa</button>}
       {aoRemover && <button type="button" className="midia-remover" onClick={aoRemover} title="Remover">✕</button>}
     </div>
   )
@@ -94,15 +101,17 @@ export function GaleriaFotos({ animalId }: { animalId: string }) {
   if (carregando) return <p style={{ marginBottom: 16 }}>Carregando fotos...</p>
   if (erro) return <p className="erro-form" style={{ marginBottom: 16 }}>{erro}</p>
   if (itens.length === 0) return <p style={{ marginBottom: 16 }}>Nenhuma foto.</p>
-  return <div className="midia-grid" style={{ marginBottom: 16 }}>{itens.map((f) => <Miniatura key={f.id} url={f.url_miniatura || f.url} grande={f.url} nome={f.nome_arquivo} />)}</div>
+  return <div className="midia-grid" style={{ marginBottom: 16 }}>{itens.map((f) => <Miniatura key={f.id} url={f.url_miniatura || f.url} grande={f.url} nome={f.nome_arquivo} capa={!!f.capa} />)}</div>
 }
 
-export default function FotosAnimal({ animalId, aoMudarRascunho }: { animalId?: string; aoMudarRascunho?: (arquivos: File[]) => void }) {
+export default function FotosAnimal({ animalId, aoMudarRascunho }: { animalId?: string; aoMudarRascunho?: (arquivos: File[], indiceCapa: number | null) => void }) {
   const supabase = createClient()
+  const router = useRouter()
   const entrada = useRef<HTMLInputElement>(null)
   const [recarregar, setRecarregar] = useState(0)
   const { itens, erro: erroLista } = useFotos(animalId, recarregar)
   const [rascunhos, setRascunhos] = useState<Rascunho[]>([])
+  const [capaRascunho, setCapaRascunho] = useState<string | null>(null) // id do rascunho escolhido como capa
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -123,20 +132,37 @@ export default function FotosAnimal({ animalId, aoMudarRascunho }: { animalId?: 
       setRecarregar((n) => n + 1)
     } else {
       const novos = [...rascunhos, ...validos.map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }))]
-      setRascunhos(novos); aoMudarRascunho?.(novos.map((r) => r.file))
+      setRascunhos(novos); avisarRascunho(novos, capaRascunho)
     }
   }
 
+  function avisarRascunho(lista: Rascunho[], capaId: string | null) {
+    const idx = capaId ? lista.findIndex((r) => r.id === capaId) : -1
+    aoMudarRascunho?.(lista.map((r) => r.file), idx >= 0 ? idx : null)
+  }
+  async function definirCapaSalva(f: Foto) {
+    if (!animalId) return
+    setErro(null)
+    const { error: e1 } = await supabase.from('animal_fotos').update({ capa: false }).eq('animal_id', animalId)
+    if (e1) { setErro(e1.message.includes('capa') ? SQL_CAPA : e1.message); return }
+    const { error: e2 } = await supabase.from('animal_fotos').update({ capa: true }).eq('id', f.id)
+    if (e2) { setErro(e2.message); return }
+    setRecarregar((n) => n + 1)
+    router.refresh()
+  }
   async function removerSalva(f: Foto) {
     const { error } = await supabase.from('animal_fotos').delete().eq('id', f.id)
     if (error) { setErro(error.message); return }
     setRecarregar((n) => n + 1)
+    router.refresh()
   }
   function removerRascunho(id: string) {
     const alvo = rascunhos.find((r) => r.id === id)
     if (alvo) URL.revokeObjectURL(alvo.url)
     const novos = rascunhos.filter((r) => r.id !== id)
-    setRascunhos(novos); aoMudarRascunho?.(novos.map((r) => r.file))
+    const capaId = capaRascunho === id ? null : capaRascunho
+    if (capaRascunho === id) setCapaRascunho(null)
+    setRascunhos(novos); avisarRascunho(novos, capaId)
   }
 
   const vazio = itens.length === 0 && rascunhos.length === 0
@@ -144,14 +170,14 @@ export default function FotosAnimal({ animalId, aoMudarRascunho }: { animalId?: 
     <div>
       {vazio && <span className="dica-campo">Nenhuma foto.</span>}
       <div className="midia-grid">
-        {itens.map((f) => <Miniatura key={f.id} url={f.url_miniatura || f.url} grande={f.url} nome={f.nome_arquivo} aoRemover={() => removerSalva(f)} />)}
-        {rascunhos.map((r) => <Miniatura key={r.id} url={r.url} nome={r.file.name} aoRemover={() => removerRascunho(r.id)} />)}
+        {itens.map((f) => <Miniatura key={f.id} url={f.url_miniatura || f.url} grande={f.url} nome={f.nome_arquivo} capa={!!f.capa} aoDefinirCapa={() => definirCapaSalva(f)} aoRemover={() => removerSalva(f)} />)}
+        {rascunhos.map((r) => <Miniatura key={r.id} url={r.url} nome={r.file.name} capa={capaRascunho === r.id} aoDefinirCapa={() => { setCapaRascunho(r.id); avisarRascunho(rascunhos, r.id) }} aoRemover={() => removerRascunho(r.id)} />)}
       </div>
       <input ref={entrada} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={escolher} />
       <button type="button" className="btn ghost small" style={{ marginTop: 8 }} disabled={enviando} onClick={() => entrada.current?.click()}>
         {enviando ? 'Enviando...' : '+ Adicionar fotos'}
       </button>
-      <span className="dica-campo" style={{ marginLeft: 10 }}>As fotos são reduzidas e hospedadas no imgbb.{!animalId && ' Serão enviadas ao salvar o cadastro.'}</span>
+      <span className="dica-campo" style={{ marginLeft: 10 }}>As fotos são reduzidas e hospedadas no imgbb.{!animalId && ' Serão enviadas ao salvar o cadastro.'} Use ⭐ Capa para escolher a foto que aparece no lugar do emoji (sem escolha, vale a primeira).</span>
       {(erro || erroLista) && <p className="erro-form">{erro || erroLista}</p>}
     </div>
   )

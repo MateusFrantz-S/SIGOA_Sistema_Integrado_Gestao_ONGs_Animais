@@ -9,11 +9,14 @@ import { useKanbanDrag, acabouDeArrastar } from './useKanbanDrag'
 import AnimalDetalheModal from './AnimalDetalheModal'
 import ModalVincularPessoa from './ModalVincularPessoa'
 import { sincronizarAdocaoComClinico } from '@/utils/sincronizarAdocao'
+import AvatarAnimal from './AvatarAnimal'
+import FiltrosAnimalBar from './FiltrosAnimalBar'
+import { FILTROS_VAZIOS, FiltrosAnimal, passaFiltro, especieCor } from '@/utils/animais'
 
 type Tratamento = {
   id: string
   etapa: string
-  animais: { id: string; nome: string; especie: string; raca: string | null; descricao: string | null; castrado: boolean; data_nascimento_estimada: string | null; data_castracao_prevista: string | null } | null
+  animais: { id: string; nome: string; especie: string; raca: string | null; cor?: string | null; descricao: string | null; castrado: boolean; data_nascimento_estimada: string | null; data_castracao_prevista: string | null; animal_condicoes?: any[] } | null
 }
 type AdocaoInfo = { id: string; etapa: string; pessoaNome: string | null }
 type Pessoa = { id: string; nome: string; cargos: string }
@@ -24,16 +27,15 @@ const colunas = [
   { chave: 'recuperacao', titulo: 'Recuperação' },
   { chave: 'concluido', titulo: 'Concluído' },
 ]
-const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }
-const especieCor: Record<string, string> = { Gato: 'pink', Cachorro: 'cyan' }
 
-export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorAnimal, pessoasAdotantes }: { tratamentos: Tratamento[]; adocaoPorAnimal: Record<string, AdocaoInfo>; pessoasAdotantes: Pessoa[] }) {
+export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorAnimal, pessoasAdotantes, capaPorAnimal = {} }: { tratamentos: Tratamento[]; adocaoPorAnimal: Record<string, AdocaoInfo>; pessoasAdotantes: Pessoa[]; capaPorAnimal?: Record<string, string> }) {
   const router = useRouter()
   const supabase = createClient()
 
   const [tratamentos, setTratamentos] = useState<Tratamento[]>(tratamentosProp)
   useEffect(() => { setTratamentos(tratamentosProp) }, [tratamentosProp])
   const [erro, setErro] = useState<string | null>(null)
+  const [filtros, setFiltros] = useState<FiltrosAnimal>(FILTROS_VAZIOS)
   const [detalheId, setDetalheId] = useState<string | null>(null)
   const [vinculando, setVinculando] = useState<Tratamento | null>(null)
 
@@ -68,9 +70,10 @@ export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorA
   return (
     <>
     {erro && <p className="erro-form" style={{ marginBottom: 12 }}>{erro}</p>}
+    <FiltrosAnimalBar animais={tratamentos.map((t) => t.animais).filter(Boolean)} filtros={filtros} aoMudar={setFiltros} />
     <div className="kanban">
       {colunas.map((col) => {
-        const lista = tratamentos.filter((t) => t.etapa === col.chave)
+        const lista = tratamentos.filter((t) => t.etapa === col.chave && t.animais && passaFiltro(t.animais, filtros))
         return (
           <div
             className="kanban-col"
@@ -93,7 +96,7 @@ export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorA
                 >
                   <div className="top-row">
                     <span className="drag-handle" title="Arraste para mover">⠿</span>
-                    <div className="avatar">{especieIcone[a.especie] || '🐾'}</div>
+                    <AvatarAnimal especie={a.especie} foto={capaPorAnimal[a.id]} />
                     <span className={`badge ${especieCor[a.especie] || 'purple'}`}>{a.especie}</span>
                   </div>
                   <h3>{a.nome}</h3>
