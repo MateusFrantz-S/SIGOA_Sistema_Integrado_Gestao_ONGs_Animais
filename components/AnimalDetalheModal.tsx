@@ -22,6 +22,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
   const [statusOpcoes, setStatusOpcoes] = useState<StatusOpcao[]>([])
   const [erro, setErro] = useState<string | null>(null)
   const [etapa, setEtapa] = useState<string | null>(null)
+  const [adotante, setAdotante] = useState<string | null>(null)
 
   useEffect(() => {
     let ativo = true
@@ -33,8 +34,12 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
       if (!ativo) return
       if (error || !data) { setErro(error?.message ?? 'Animal não encontrado.'); return }
       setA(data)
-      const { data: ad } = await supabase.from('adocoes').select('etapa').eq('animal_id', animalId).limit(1).maybeSingle()
-      if (ativo) setEtapa((ad as any)?.etapa ?? null)
+      const { data: ad } = await supabase.from('adocoes').select('etapa, pessoas(nome)').eq('animal_id', animalId).limit(1).maybeSingle()
+      if (ativo) {
+        setEtapa((ad as any)?.etapa ?? null)
+        const pes = (ad as any)?.pessoas
+        setAdotante((ad as any)?.etapa === 'adotado' ? (Array.isArray(pes) ? pes[0]?.nome : pes?.nome) ?? null : null)
+      }
       const [h, t, s] = await Promise.all([
         supabase.from('historico_medico').select('id, data_registro, tipo, descricao, veterinario').eq('animal_id', animalId).order('data_registro', { ascending: false }),
         supabase.from('tipos_condicao').select('id, nome, categoria, especie_restricao, usa_status').order('nome'),
@@ -56,6 +61,8 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
           <h2>{a ? `${especieIcone[a.especie] || '🐾'} ${a.nome}` : 'Cadastro do animal'}{etapa && ETAPA_STATUS[etapa] && <span className={`badge ${ETAPA_STATUS[etapa].cor}`} style={{ marginLeft: 10, verticalAlign: 'middle' }}>{ETAPA_STATUS[etapa].texto}</span>}</h2>
           <button className="modal-fechar" onClick={aoFechar}>✕</button>
         </div>
+
+        {adotante && <p style={{ margin: '4px 0 10px' }}>🏠 <strong>Adotado por:</strong> {adotante}</p>}
 
         {!a && !erro && <p>Carregando...</p>}
         {erro && <p className="erro-form">{erro}</p>}
