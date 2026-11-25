@@ -2,6 +2,7 @@
 // Painel do administrador: criar usuário, convidar por e-mail, remover.
 'use client'
 import { useState } from 'react'
+import CampoSenha from './CampoSenha'
 import { useRouter } from 'next/navigation'
 
 type Perfil = { id: string; email: string; usuario: string; nome: string | null; papel: string }
@@ -70,7 +71,7 @@ export default function UsuariosAdmin({ perfis, convites, meuId }: { perfis: Per
         <div className="field"><label>Nome</label><input value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></div>
         <div className="field"><label>Usuário</label><input autoCapitalize="none" value={f.usuario} onChange={(e) => setF({ ...f, usuario: e.target.value })} placeholder="maria.silva" /></div>
         <div className="field"><label>E-mail</label><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
-        <div className="field"><label>Senha inicial (mín. 8 caracteres)</label><input type="password" autoComplete="new-password" value={f.senha} onChange={(e) => setF({ ...f, senha: e.target.value })} /></div>
+        <div className="field"><label>Senha inicial (mín. 8 caracteres)</label><CampoSenha autoComplete="new-password" value={f.senha} onChange={(v) => setF({ ...f, senha: v })} /></div>
         <button className="btn" type="submit" disabled={ocupado}>Criar usuário</button>
       </form>
 

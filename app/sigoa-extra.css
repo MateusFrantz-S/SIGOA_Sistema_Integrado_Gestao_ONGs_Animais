@@ -62,3 +62,17 @@
   .barra-linha{ grid-template-columns:minmax(70px,110px) 1fr 28px; }
   .dash-grid{ grid-template-columns:1fr; }
 }
+
+/* ===== Campo de senha com botão Ver/Ocultar ===== */
+.campo-senha { position: relative; }
+.campo-senha input { width: 100%; padding-right: 92px; }
+.campo-senha .ver-senha {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  background: transparent; border: 0; color: inherit; opacity: .8; cursor: pointer;
+  font-size: 13px; padding: 6px 8px; border-radius: 6px;
+}
+.campo-senha .ver-senha:hover { opacity: 1; background: rgba(127,127,127,.18); }
+
+/* ===== Linha de pessoa clicável ===== */
+.tabela-clicavel tbody tr { cursor: pointer; }
+.tabela-clicavel tbody tr:hover { background: rgba(127,127,127,.10); }

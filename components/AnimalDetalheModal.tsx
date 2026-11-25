@@ -34,11 +34,17 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
       if (!ativo) return
       if (error || !data) { setErro(error?.message ?? 'Animal não encontrado.'); return }
       setA(data)
-      const { data: ad } = await supabase.from('adocoes').select('etapa, pessoas(nome)').eq('animal_id', animalId).limit(1).maybeSingle()
-      if (ativo) {
-        setEtapa((ad as any)?.etapa ?? null)
-        const pes = (ad as any)?.pessoas
-        setAdotante((ad as any)?.etapa === 'adotado' ? (Array.isArray(pes) ? pes[0]?.nome : pes?.nome) ?? null : null)
+      const { data: ad } = await supabase.from('adocoes').select('etapa, pessoa_id').eq('animal_id', animalId).order('criado_em', { ascending: false }).limit(1).maybeSingle()
+      if (!ativo) return
+      setEtapa((ad as any)?.etapa ?? null)
+      setAdotante(null)
+      if ((ad as any)?.pessoa_id) {
+        const { data: pes } = await supabase.from('pessoas').select('nome').eq('id', (ad as any).pessoa_id).maybeSingle()
+        const nome = (pes as any)?.nome
+        if (ativo && nome) {
+          if ((ad as any).etapa === 'adotado') setAdotante(`Adotado por: ${nome}`)
+          else if ((ad as any).etapa === 'em_processo_adocao') setAdotante(`Em processo de adoção com: ${nome}`)
+        }
       }
       const [h, t, s] = await Promise.all([
         supabase.from('historico_medico').select('id, data_registro, tipo, descricao, veterinario').eq('animal_id', animalId).order('data_registro', { ascending: false }),
@@ -62,7 +68,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
           <button className="modal-fechar" onClick={aoFechar}>✕</button>
         </div>
 
-        {adotante && <p style={{ margin: '4px 0 10px' }}>🏠 <strong>Adotado por:</strong> {adotante}</p>}
+        {adotante && <p style={{ margin: '4px 0 10px' }}>🏠 {adotante}</p>}
 
         {!a && !erro && <p>Carregando...</p>}
         {erro && <p className="erro-form">{erro}</p>}

@@ -2,6 +2,7 @@
 // Tela aberta pelo link do e-mail: a pessoa escolhe a nova senha.
 'use client'
 import { useState } from 'react'
+import CampoSenha from './CampoSenha'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import Logo from './Logo'
@@ -31,8 +32,8 @@ export default function RedefinirSenhaForm() {
       <div className="login-marca"><Logo size={44} /> SIGOA</div>
       <h1>Nova senha</h1>
       <p style={{ marginBottom: 18 }}>Escolha uma senha nova, com pelo menos 8 caracteres.</p>
-      <div className="field"><label>Nova senha</label><input type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} /></div>
-      <div className="field"><label>Repita a nova senha</label><input type="password" autoComplete="new-password" value={confirmar} onChange={(e) => setConfirmar(e.target.value)} /></div>
+      <div className="field"><label>Nova senha</label><CampoSenha autoComplete="new-password" value={senha} onChange={(v) => setSenha(v)} /></div>
+      <div className="field"><label>Repita a nova senha</label><CampoSenha autoComplete="new-password" value={confirmar} onChange={(v) => setConfirmar(v)} /></div>
       <button className="btn" type="submit" disabled={salvando} style={{ width: '100%' }}>{salvando ? 'Salvando...' : 'Salvar nova senha'}</button>
       {erro && <p className="erro-form">{erro}</p>}
     </form>

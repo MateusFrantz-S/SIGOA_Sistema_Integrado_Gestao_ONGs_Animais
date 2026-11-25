@@ -2,6 +2,7 @@
 // Quem já está logado troca a própria senha (confirma a senha atual antes).
 'use client'
 import { useState } from 'react'
+import CampoSenha from './CampoSenha'
 import { createClient } from '@/utils/supabase/client'
 
 export default function AlterarSenhaForm() {
@@ -31,9 +32,9 @@ export default function AlterarSenhaForm() {
 
   return (
     <form className="form-card" onSubmit={salvar} style={{ maxWidth: 420 }}>
-      <div className="field"><label>Senha atual</label><input type="password" autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} /></div>
-      <div className="field"><label>Nova senha (mín. 8 caracteres)</label><input type="password" autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></div>
-      <div className="field"><label>Repita a nova senha</label><input type="password" autoComplete="new-password" value={confirmar} onChange={(e) => setConfirmar(e.target.value)} /></div>
+      <div className="field"><label>Senha atual</label><CampoSenha autoComplete="current-password" value={atual} onChange={(v) => setAtual(v)} /></div>
+      <div className="field"><label>Nova senha (mín. 8 caracteres)</label><CampoSenha autoComplete="new-password" value={nova} onChange={(v) => setNova(v)} /></div>
+      <div className="field"><label>Repita a nova senha</label><CampoSenha autoComplete="new-password" value={confirmar} onChange={(v) => setConfirmar(v)} /></div>
       <button className="btn" type="submit" disabled={salvando}>{salvando ? 'Salvando...' : 'Alterar senha'}</button>
       {ok && <p className="aviso-ok" style={{ marginTop: 10 }}>Senha alterada com sucesso.</p>}
       {erro && <p className="erro-form">{erro}</p>}

@@ -3,6 +3,7 @@
 // O login passa pela rota /api/entrar (o servidor descobre o e-mail do usuário).
 'use client'
 import { useState } from 'react'
+import CampoSenha from './CampoSenha'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Logo from './Logo'
@@ -47,7 +48,7 @@ export default function LoginForm({ aviso }: { aviso?: string }) {
       </div>
       <div className="field">
         <label>Senha</label>
-        <input type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Sua senha" />
+        <CampoSenha autoComplete="current-password" value={senha} onChange={(v) => setSenha(v)} placeholder="Sua senha" />
       </div>
       <button className="btn" type="submit" disabled={entrando} style={{ width: '100%' }}>{entrando ? 'Entrando...' : 'Entrar'}</button>
       <p style={{ marginTop: 14, textAlign: 'center', fontSize: 13 }}><Link href="/esqueci-senha" className="link-sutil">Esqueci a senha</Link></p>

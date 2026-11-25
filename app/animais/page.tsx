@@ -19,17 +19,27 @@ export default async function AnimaisPage() {
   const historicoPorAnimal: Record<string, any[]> = {}
   for (const h of (historicoTodos ?? []) as any[]) (historicoPorAnimal[h.animal_id] ||= []).push(h)
 
-  // Status de cada animal (etapa no quadro de Adoções) e foto de capa
-  const { data: adocoes } = await supabase.from('adocoes').select('animal_id, etapa')
+  // Status de cada animal (etapa no quadro de Adoções), adotante e foto de capa
+  const { data: adocoes } = await supabase
+    .from('adocoes').select('animal_id, pessoa_id, etapa, criado_em').order('criado_em', { ascending: true })
+  const { data: pessoas } = await supabase.from('pessoas').select('id, nome')
+  const nomePessoa = new Map(((pessoas ?? []) as any[]).map((p) => [p.id, p.nome]))
   const etapaPorAnimal: Record<string, string> = {}
-  for (const ad of (adocoes ?? []) as any[]) etapaPorAnimal[ad.animal_id] = ad.etapa
+  const adotantePorAnimal: Record<string, string> = {}
+  for (const ad of (adocoes ?? []) as any[]) {   // do mais antigo ao mais novo: o último vale
+    etapaPorAnimal[ad.animal_id] = ad.etapa
+    delete adotantePorAnimal[ad.animal_id]
+    const nome = ad.pessoa_id ? nomePessoa.get(ad.pessoa_id) : null
+    if (nome && ad.etapa === 'adotado') adotantePorAnimal[ad.animal_id] = `Adotado por: ${nome}`
+    else if (nome && ad.etapa === 'em_processo_adocao') adotantePorAnimal[ad.animal_id] = `Em processo de adoção com: ${nome}`
+  }
   const capaPorAnimal = await buscarCapas(supabase)
 
   return (
     <AnimaisLista
       animais={(animais ?? []) as any[]} historicoPorAnimal={historicoPorAnimal}
       tipos={tipos ?? []} statusOpcoes={statusOpcoes ?? []}
-      etapaPorAnimal={etapaPorAnimal} capaPorAnimal={capaPorAnimal}
+      etapaPorAnimal={etapaPorAnimal} adotantePorAnimal={adotantePorAnimal} capaPorAnimal={capaPorAnimal}
     />
   )
 }

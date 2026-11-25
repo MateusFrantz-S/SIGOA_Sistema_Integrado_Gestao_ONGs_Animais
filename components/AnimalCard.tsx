@@ -15,8 +15,8 @@ import { ETAPA_STATUS, especieIcone, especieCor } from '@/utils/animais'
 const br = (iso?: string | null) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') : '—')
 
 export default function AnimalCard({
-  animal: a, historico, tipos, statusOpcoes, etapa, capa,
-}: { animal: any; historico: RegistroMedico[]; tipos: Tipo[]; statusOpcoes: StatusOpcao[]; etapa?: string; capa?: string | null }) {
+  animal: a, historico, tipos, statusOpcoes, etapa, capa, adotante,
+}: { animal: any; historico: RegistroMedico[]; tipos: Tipo[]; statusOpcoes: StatusOpcao[]; etapa?: string; capa?: string | null; adotante?: string }) {
   const [aberto, setAberto] = useState(false)
   const status = etapa ? ETAPA_STATUS[etapa] : undefined
 
@@ -54,6 +54,7 @@ export default function AnimalCard({
         </div>
         <h3>{a.nome}</h3>
         <p className="desc">{a.descricao}</p>
+        {adotante && <p className="desc">🏠 {adotante}</p>}
         <div className="badge-row">
           {a.raca && <span className="badge purple">{a.raca}</span>}
           <span className={`badge ${a.castrado ? 'green' : 'orange'}`}>{a.castrado ? 'Castrado' : 'Não castrado'}</span>

@@ -2,6 +2,7 @@
 // Quem recebeu o convite escolhe nome, usuário e senha.
 'use client'
 import { useState } from 'react'
+import CampoSenha from './CampoSenha'
 import { useRouter } from 'next/navigation'
 import Logo from './Logo'
 
@@ -35,8 +36,8 @@ export default function AceitarConviteForm({ token, email }: { token: string; em
       <p style={{ marginBottom: 18 }}>Você foi convidado(a) com o e-mail <strong>{email}</strong>. Escolha como vai entrar no sistema.</p>
       <div className="field"><label>Seu nome</label><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Maria Silva" /></div>
       <div className="field"><label>Usuário (para entrar)</label><input autoCapitalize="none" value={usuario} onChange={(e) => setUsuario(e.target.value)} placeholder="Ex: maria.silva" /></div>
-      <div className="field"><label>Senha</label><input type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} /></div>
-      <div className="field"><label>Repita a senha</label><input type="password" autoComplete="new-password" value={confirmar} onChange={(e) => setConfirmar(e.target.value)} /></div>
+      <div className="field"><label>Senha</label><CampoSenha autoComplete="new-password" value={senha} onChange={(v) => setSenha(v)} /></div>
+      <div className="field"><label>Repita a senha</label><CampoSenha autoComplete="new-password" value={confirmar} onChange={(v) => setConfirmar(v)} /></div>
       <button className="btn" type="submit" disabled={salvando} style={{ width: '100%' }}>{salvando ? 'Criando...' : 'Criar acesso'}</button>
       {erro && <p className="erro-form">{erro}</p>}
     </form>
