@@ -68,7 +68,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
           <button className="modal-fechar" onClick={aoFechar}>✕</button>
         </div>
 
-        {adotante && <p style={{ margin: '4px 0 10px' }}>🏠 {adotante}</p>}
+        {adotante && <div className="info-adotante" style={{ marginBottom: 14 }}>🏠 {adotante}</div>}
 
         {!a && !erro && <p>Carregando...</p>}
         {erro && <p className="erro-form">{erro}</p>}
@@ -126,7 +126,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
                 condicoes={(a.animal_condicoes ?? []).map((c: any) => ({
                   key: c.id, id: c.id, tipo_condicao_id: c.tipo_condicao_id, status_id: c.status_id ?? '', observacoes: c.observacoes ?? '',
                 }))}
-                tipos={tipos} statusOpcoes={statusOpcoes} historico={historico}
+                tipos={tipos} statusOpcoes={statusOpcoes} historico={historico} adotante={adotante ?? undefined}
                 aoSalvar={aoFechar}
               />
             </div>

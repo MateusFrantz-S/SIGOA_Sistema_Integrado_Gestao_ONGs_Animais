@@ -6,6 +6,7 @@
 'use client'
 import { useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
+import { hojeISO, minimoISO, validarData } from '@/utils/datas'
 
 export type RegistroMedico = {
   id: string; data_registro: string; tipo: string; descricao: string; veterinario: string | null
@@ -39,6 +40,8 @@ export default function HistoricoMedico({
 
   async function adicionar() {
     if (!descricao.trim()) { setErro('Descreva o registro.'); return }
+    const erroData = validarData('Data do registro', data)
+    if (erroData) { setErro(erroData); return }
     setErro(null)
     const base = { data_registro: data, tipo, descricao: descricao.trim(), veterinario: vet.trim() || null }
     if (animalId) {
@@ -84,7 +87,7 @@ export default function HistoricoMedico({
       ))}
 
       <div className="condicao-item" style={{ marginTop: 10 }} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); adicionar() } }}>
-        <input type="date" value={data} onChange={(e) => setData(e.target.value)} style={{ flex: '0 1 150px' }} />
+        <input type="date" min={minimoISO()} max={hojeISO()} value={data} onChange={(e) => setData(e.target.value)} style={{ flex: '0 1 150px' }} />
         <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
           {Object.entries(tiposRegistro).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
         </select>

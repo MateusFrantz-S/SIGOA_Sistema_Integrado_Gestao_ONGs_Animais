@@ -23,7 +23,7 @@ Next.js (App Router) · TypeScript · Supabase (PostgreSQL + login) · fotos no 
 1. Crie um projeto grátis em [supabase.com](https://supabase.com).
 2. No SQL Editor do Supabase, cole e execute `banco-de-dados/instalar-banco.sql`.
 3. Em *Authentication → Users → Add user*, crie seu usuário (marque *Auto Confirm User*) e, em *Sign In / Providers*, desligue *Allow new users to sign up*.
-4. Execute também `fotos-animais.sql`, `manter-ativo.sql`, `atualizacao-v8.sql` e `usuarios-admin.sql`, e por último `seguranca-login.sql` (fecha o banco para visitantes), todos em `banco-de-dados/`.
+4. Execute também `fotos-animais.sql`, `manter-ativo.sql`, `atualizacao-v8.sql`, `atualizacao-v9.sql` e `usuarios-admin.sql`, e por último `seguranca-login.sql` (fecha o banco para visitantes), todos em `banco-de-dados/`.
 5. Baixe este código, copie `.env.example` para `.env.local` e preencha com a *Project URL* e a chave *publishable* (`sb_publishable_...`) do seu projeto. A chave `secret` vai **só** em `SUPABASE_SERVICE_ROLE_KEY` (servidor), nunca com `NEXT_PUBLIC_` e nunca no GitHub.
 6. Rode:
    ```bash

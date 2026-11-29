@@ -29,6 +29,7 @@ export default function PessoasLista({ pessoas, cargos, animaisPorPessoa }: { pe
   const [pagina, setPagina] = useState(1)
   const [cadastrando, setCadastrando] = useState(false)
   const [detalheId, setDetalheId] = useState<string | null>(null)
+  const [abertos, setAbertos] = useState<Record<string, boolean>>({})
   const porPagina = useTamanhoPaginaTabela()
 
   const filtradas = useMemo(() => pessoas.filter((p) => {
@@ -102,13 +103,23 @@ export default function PessoasLista({ pessoas, cargos, animaisPorPessoa }: { pe
                   </td>
                   <td>{p.telefone || '—'}</td>
                   <td>
-                    {(animaisPorPessoa[p.id] ?? []).length > 0
-                      ? (animaisPorPessoa[p.id] ?? []).map((x, i) => (
-                          <span key={i} className={`badge ${x.etapa === 'adotado' ? 'cyan' : 'yellow'}`} style={{ marginRight: 6 }} title={ROTULO_ETAPA[x.etapa]?.texto}>
-                            🐾 {x.nome}{x.etapa !== 'adotado' ? ' (em processo)' : ''}
-                          </span>
-                        ))
-                      : '—'}
+                    {(animaisPorPessoa[p.id] ?? []).length > 0 ? (
+                      <>
+                        <button type="button" className="btn ghost small" aria-expanded={!!abertos[p.id]}
+                          onClick={() => setAbertos((a) => ({ ...a, [p.id]: !a[p.id] }))}>
+                          {abertos[p.id] ? '🙈 Ocultar animais' : `🐾 Ver animais (${(animaisPorPessoa[p.id] ?? []).length})`}
+                        </button>
+                        {abertos[p.id] && (
+                          <div className="badge-row" style={{ marginTop: 8 }}>
+                            {(animaisPorPessoa[p.id] ?? []).map((x, i) => (
+                              <span key={i} className={`badge ${x.etapa === 'adotado' ? 'cyan' : 'yellow'}`} title={ROTULO_ETAPA[x.etapa]?.texto}>
+                                🐾 {x.nome}{x.etapa !== 'adotado' ? ' (em processo)' : ''}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    ) : '—'}
                   </td>
                   <td>
                     <EditarPessoaButton

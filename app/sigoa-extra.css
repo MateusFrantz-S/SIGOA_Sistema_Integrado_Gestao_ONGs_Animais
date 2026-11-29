@@ -76,3 +76,20 @@
 /* ===== Linha de pessoa clicável ===== */
 .tabela-clicavel tbody tr { cursor: pointer; }
 .tabela-clicavel tbody tr:hover { background: rgba(127,127,127,.10); }
+
+/* ===== Campo com autocompletar ===== */
+.autocompletar { position: relative; }
+.autocompletar input { width: 100%; }
+.autocompletar-lista {
+  position: absolute; z-index: 60; left: 0; right: 0; top: calc(100% + 4px);
+  max-height: 240px; overflow-y: auto; margin: 0; padding: 4px; list-style: none;
+  background: var(--surface-2, #44475a); border: 1px solid var(--border, #3f4254);
+  border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+.autocompletar-lista li { padding: 8px 10px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+.autocompletar-lista li.ativo { background: rgba(168,130,255,.25); }
+.autocompletar-lista li.novo { color: #c9a8ff; }
+.autocompletar-lista li.vazio { cursor: default; opacity: .7; }
+.nova-opcao { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.nova-opcao input { flex: 1 1 160px; }
+.info-adotante { padding: 9px 12px; border-radius: 10px; background: rgba(34,211,238,.12); font-size: 14px; }

@@ -31,7 +31,7 @@ export default function AnimalCard({
         local_resgate: a.local_resgate, descricao: a.descricao, castrado: a.castrado,
         data_castracao_prevista: a.data_castracao_prevista, data_castracao_realizada: a.data_castracao_realizada,
       }}
-      condicoes={condicoes} tipos={tipos} statusOpcoes={statusOpcoes} historico={historico}
+      condicoes={condicoes} tipos={tipos} statusOpcoes={statusOpcoes} historico={historico} adotante={adotante}
     />
   )
 
@@ -76,6 +76,8 @@ export default function AnimalCard({
               <h2>{especieIcone[a.especie] || '🐾'} {a.nome}{status && <span className={`badge ${status.cor}`} style={{ marginLeft: 10, verticalAlign: 'middle' }}>{status.texto}</span>}</h2>
               <button className="modal-fechar" onClick={() => setAberto(false)}>✕</button>
             </div>
+
+            {adotante && <div className="info-adotante" style={{ marginBottom: 14 }}>🏠 {adotante}</div>}
 
             <div className="detalhe-grid">
               <div><span>Espécie</span>{a.especie}</div>

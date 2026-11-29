@@ -10,6 +10,9 @@ import { createClient } from '@/utils/supabase/client'
 import { calcularDataCastracao } from '@/utils/castracao'
 import HistoricoMedico, { RegistroMedico } from './HistoricoMedico'
 import FotosAnimal, { enviarFotos } from './FotosAnimal'
+import CampoAutocompletar from './CampoAutocompletar'
+import { useOpcoesAnimal } from './useOpcoesAnimal'
+import { hojeISO, minimoISO, somarAnos, validarData } from '@/utils/datas'
 
 export type Tipo = { id: string; nome: string; categoria: string; especie_restricao: string | null; usa_status: boolean }
 export type StatusOpcao = { id: string; nome: string }
@@ -26,14 +29,17 @@ const categorias = [
 ]
 
 export default function NovoAnimalForm({
-  tipos, statusOpcoes, animal, condicoesIniciais, historicoInicial, aoConcluir,
+  tipos, statusOpcoes, animal, condicoesIniciais, historicoInicial, aoConcluir, adotante,
 }: {
   tipos: Tipo[]; statusOpcoes: StatusOpcao[]
-  animal?: AnimalEdit; condicoesIniciais?: CondicaoItem[]; historicoInicial?: RegistroMedico[]; aoConcluir?: () => void
+  animal?: AnimalEdit; condicoesIniciais?: CondicaoItem[]; historicoInicial?: RegistroMedico[]; aoConcluir?: () => void; adotante?: string
 }) {
   const router = useRouter()
   const supabase = createClient()
   const editando = !!animal
+  const { listas, cadastrar } = useOpcoesAnimal()
+  const [novaEspecie, setNovaEspecie] = useState<string | null>(null)
+  const hoje = hojeISO(), minimo = minimoISO()
 
   const [form, setForm] = useState({
     nome: animal?.nome ?? '', especie: animal?.especie ?? 'Gato', raca: animal?.raca ?? '',
@@ -83,6 +89,14 @@ export default function NovoAnimalForm({
     setCondicoes((prev) => prev.filter((c) => c.key !== key))
   }
 
+  async function adicionarEspecie() {
+    const nome = (novaEspecie ?? '').trim()
+    if (!nome) return
+    const final = await cadastrar('especie', nome)
+    campo('especie', final)
+    setNovaEspecie(null)
+  }
+
   async function criarTipo() {
     if (!novoTipo || !novoTipo.nome.trim()) return
     const { data, error } = await supabase.from('tipos_condicao')
@@ -98,10 +112,23 @@ export default function NovoAnimalForm({
     e.preventDefault()
     if (!form.nome.trim() || !form.data_resgate) { setErro('Nome e data do resgate são obrigatórios.'); return }
     if (condicoes.some((c) => !c.tipo_condicao_id)) { setErro('Escolha o tipo em cada doença/deficiência (ou remova o item vazio).'); return }
+    const erroDatas =
+      validarData('Data de nascimento', form.data_nascimento_estimada) ||
+      validarData('Data do resgate', form.data_resgate) ||
+      (form.data_nascimento_estimada && form.data_resgate && form.data_resgate < form.data_nascimento_estimada
+        ? 'A data do resgate não pode ser anterior ao nascimento.' : null) ||
+      (form.castrado ? validarData('Data da castração', form.data_castracao_realizada, { min: form.data_nascimento_estimada || undefined }) : null) ||
+      (!form.castrado ? validarData('Data prevista da castração', prevista, { max: somarAnos(hoje, 2) }) : null)
+    if (erroDatas) { setErro(erroDatas); return }
     setSalvando(true); setErro(null)
 
+    // raça e cor novas entram nas listas (com a grafia já existente, se houver)
+    const racaFinal = form.raca.trim() ? await cadastrar('raca', form.raca) : ''
+    const corFinal = form.cor.trim() ? await cadastrar('cor', form.cor) : ''
+    const especieFinal = (await cadastrar('especie', form.especie)) || form.especie
+
     const dados = {
-      nome: form.nome, especie: form.especie, raca: form.raca || null, cor: form.cor || null,
+      nome: form.nome, especie: especieFinal, raca: racaFinal || null, cor: corFinal || null,
       data_nascimento_estimada: form.data_nascimento_estimada || null,
       data_resgate: form.data_resgate, local_resgate: form.local_resgate || null,
       descricao: form.descricao || null, castrado: form.castrado,
@@ -161,16 +188,31 @@ export default function NovoAnimalForm({
   return (
     <form className="form-card" onSubmit={salvar}>
       <div className="form-grid">
+        {adotante && <div className="field full"><label>Adoção</label><div className="info-adotante">🏠 {adotante}</div></div>}
         <div className="field"><label>Nome</label><input value={form.nome} onChange={(e) => campo('nome', e.target.value)} placeholder="Ex: Mimi" /></div>
         <div className="field"><label>Espécie</label>
-          <select value={form.especie} onChange={(e) => campo('especie', e.target.value)}>
-            <option>Gato</option><option>Cachorro</option><option>Outro</option>
-          </select>
+          <CampoAutocompletar valor={form.especie} aoMudar={(v) => campo('especie', v)} opcoes={listas.especie} somenteLista nomeItem="espécie" placeholder="Digite para buscar..." />
+          {novaEspecie === null ? (
+            <button type="button" className="btn ghost small" style={{ marginTop: 8, width: 'fit-content' }} onClick={() => setNovaEspecie('')}>+ Nova espécie</button>
+          ) : (
+            <div className="nova-opcao">
+              <input autoFocus placeholder="Nome da nova espécie (ex: Coelho)" value={novaEspecie} onChange={(e) => setNovaEspecie(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void adicionarEspecie() } }} />
+              <button type="button" className="btn small" onClick={() => void adicionarEspecie()}>Adicionar</button>
+              <button type="button" className="btn ghost small" onClick={() => setNovaEspecie(null)}>Cancelar</button>
+            </div>
+          )}
         </div>
-        <div className="field"><label>Raça</label><input value={form.raca} onChange={(e) => campo('raca', e.target.value)} placeholder="Ex: SRD" /></div>
-        <div className="field"><label>Cor</label><input value={form.cor} onChange={(e) => campo('cor', e.target.value)} placeholder="Ex: Preto e branco" /></div>
-        <div className="field"><label>Data de nascimento estimada</label><input type="date" value={form.data_nascimento_estimada} onChange={(e) => campo('data_nascimento_estimada', e.target.value)} /></div>
-        <div className="field"><label>Data do resgate *</label><input type="date" value={form.data_resgate} onChange={(e) => campo('data_resgate', e.target.value)} /></div>
+        <div className="field"><label>Raça</label>
+          <CampoAutocompletar valor={form.raca} aoMudar={(v) => campo('raca', v)} opcoes={listas.raca} nomeItem="raça" placeholder="Digite para buscar ou cadastrar (ex: SRD)"
+            aoCadastrar={(n) => cadastrar('raca', n)} />
+        </div>
+        <div className="field"><label>Cor</label>
+          <CampoAutocompletar valor={form.cor} aoMudar={(v) => campo('cor', v)} opcoes={listas.cor} nomeItem="cor" placeholder="Digite para buscar ou cadastrar (ex: Preto e branco)"
+            aoCadastrar={(n) => cadastrar('cor', n)} />
+        </div>
+        <div className="field"><label>Data de nascimento estimada</label><input type="date" min={minimo} max={hoje} value={form.data_nascimento_estimada} onChange={(e) => campo('data_nascimento_estimada', e.target.value)} /></div>
+        <div className="field"><label>Data do resgate *</label><input type="date" min={form.data_nascimento_estimada || minimo} max={hoje} value={form.data_resgate} onChange={(e) => campo('data_resgate', e.target.value)} /></div>
         <div className="field full"><label>Local do resgate</label><input value={form.local_resgate} onChange={(e) => campo('local_resgate', e.target.value)} placeholder="Ex: Rua das Flores, 123" /></div>
         <div className="field full"><label>Descrição / características</label><textarea rows={3} value={form.descricao} onChange={(e) => campo('descricao', e.target.value)} placeholder="Temperamento, particularidades..." /></div>
 
@@ -185,12 +227,12 @@ export default function NovoAnimalForm({
           {form.castrado ? (
             <div style={{ marginTop: 10 }}>
               <label style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Data da castração (opcional)</label>
-              <input type="date" value={form.data_castracao_realizada} onChange={(e) => campo('data_castracao_realizada', e.target.value)} />
+              <input type="date" min={form.data_nascimento_estimada || minimo} max={hoje} value={form.data_castracao_realizada} onChange={(e) => campo('data_castracao_realizada', e.target.value)} />
             </div>
           ) : (
             <div className="aviso-castracao pendente" style={{ marginTop: 10 }}>
               Data prevista da castração (calculada automaticamente — castração aos 6 meses):
-              <input type="date" value={prevista} style={{ marginTop: 8, display: 'block' }}
+              <input type="date" min={minimo} max={somarAnos(hoje, 2)} value={prevista} style={{ marginTop: 8, display: 'block' }}
                 onChange={(e) => { setPrevista(e.target.value); setPrevistaManual(true) }} />
               {previstaManual && (
                 <button type="button" className="link-pessoa-btn" style={{ width: 'auto', marginTop: 8 }}

@@ -10,6 +10,7 @@ function unicos(lista: (string | null | undefined)[]): string[] {
 export default function FiltrosAnimalBar({
   animais, filtros, aoMudar, mostrarStatus = false,
 }: { animais: any[]; filtros: FiltrosAnimal; aoMudar: (f: FiltrosAnimal) => void; mostrarStatus?: boolean }) {
+  const especies = unicos(['Gato', 'Cachorro', ...animais.map((a) => a.especie)])
   const racas = unicos(animais.map((a) => a.raca))
   const cores = unicos(animais.map((a) => a.cor))
   const doencas = unicos(animais.flatMap((a) => (a.animal_condicoes ?? []).map((c: any) => c.tipos_condicao?.nome)))
@@ -20,7 +21,8 @@ export default function FiltrosAnimalBar({
     <div className="barra-filtros">
       <input className="busca" type="search" placeholder="🔍 Pesquisar por nome, raça, cor..." value={filtros.busca} onChange={(e) => set('busca', e.target.value)} />
       <select value={filtros.especie} onChange={(e) => set('especie', e.target.value)} aria-label="Espécie">
-        <option value="">Espécie: todas</option><option>Gato</option><option>Cachorro</option><option>Outro</option>
+        <option value="">Espécie: todas</option>
+        {especies.map((e) => <option key={e} value={e}>{e}</option>)}
       </select>
       <select value={filtros.raca} onChange={(e) => set('raca', e.target.value)} aria-label="Raça">
         <option value="">Raça: todas</option>

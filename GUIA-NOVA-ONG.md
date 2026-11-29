@@ -38,9 +38,10 @@ Abra **SQL Editor → New query**. Para cada arquivo abaixo, **na ordem**, copie
 | 2 | `fotos-animais.sql` | Cria a tabela `animal_fotos`, que guarda o link de cada foto | Sempre, uma vez |
 | 3 | `manter-ativo.sql` | Cria a função que impede o banco de ser pausado | Sempre, uma vez |
 | 4 | `atualizacao-v8.sql` | Cria a **foto de capa** do animal e o registro dos **avisos de castração** enviados por e-mail | Sempre, uma vez, depois do `fotos-animais.sql` |
-| 5 | `usuarios-admin.sql` | Cria as tabelas de perfis e convites e define o **administrador** (o primeiro usuário) | Sempre, uma vez, **depois** de criar o primeiro usuário (Parte 7) |
-| 6 | `tratamento-unico.sql` | Impede no banco o mesmo animal ter dois tratamentos ativos | Opcional. Rode antes a consulta de duplicados que está no arquivo |
-| 7 | `seguranca-login.sql` | Fecha o banco: só usuários logados acessam | **Depois** de testar o login (Parte 7). Rode de novo sempre que um SQL novo criar tabela |
+| 5 | `atualizacao-v9.sql` | Cria as **listas de espécie, raça e cor** (autocompletar e cadastro de itens novos) | Sempre, uma vez, depois do `atualizacao-v8.sql` |
+| 6 | `usuarios-admin.sql` | Cria as tabelas de perfis e convites e define o **administrador** (o primeiro usuário) | Sempre, uma vez, **depois** de criar o primeiro usuário (Parte 7) |
+| 7 | `tratamento-unico.sql` | Impede no banco o mesmo animal ter dois tratamentos ativos | Opcional. Rode antes a consulta de duplicados que está no arquivo |
+| 8 | `seguranca-login.sql` | Fecha o banco: só usuários logados acessam | **Depois** de testar o login (Parte 7). Rode de novo sempre que um SQL novo criar tabela |
 
 > O `seguranca-login.sql` pode ser rodado de novo quando quiser, inclusive depois de novos SQLs. Se rodar uma atualização que crie tabela nova, rode-o outra vez no final.
 > O arquivo `midia-animais.sql` é antigo (fotos e vídeos no Supabase) e foi substituído. Ignore-o.
@@ -181,6 +182,9 @@ Para **rodar no seu computador com outro banco**: copie `.env.example` para `.en
 - [ ] Mover um animal não castrado para **Adotado** em Adoções e conferir o e-mail (veja também o spam).
 - [ ] *Vercel → Settings → Cron Jobs*: as tarefas `/api/manter-ativo` e `/api/avisos-castracao` aparecem e executam sem erro (botão **Run**).
 - [ ] Cadastrar um animal com foto, escolher a foto de **capa** (⭐) e vê-la no card no lugar do emoji.
+- [ ] Ao cadastrar um animal, os campos espécie, raça e cor sugerem itens enquanto você digita, e dá para cadastrar um novo.
+- [ ] Datas futuras e anteriores a 30 anos atrás são recusadas.
+- [ ] Uma foto adicionada ao animal aparece como capa no cartão.
 - [ ] Painel geral mostra os números e o gráfico de animais por raça.
 - [ ] O arquivo `.env.local` **não** está no GitHub.
 
@@ -197,6 +201,8 @@ Para **rodar no seu computador com outro banco**: copie `.env.example` para `.en
 | "Falta configurar SUPABASE_SERVICE_ROLE_KEY" na tela Usuários | A variável não existe no `.env.local` (computador) ou na Vercel. Cadastre e reinicie o servidor / faça Redeploy. |
 | Convite dá erro de permissão | A chave em `SUPABASE_SERVICE_ROLE_KEY` não é a **secret**. Troque pela `sb_secret_...`. |
 | Link do convite ou de recuperação "inválido ou expirou" | O link vale uma vez só (convite: 7 dias). Peça um novo. |
+| Espécie, raça ou cor não sugere nada / não cadastra | Rode o `atualizacao-v9.sql` (Parte 3) e depois o `seguranca-login.sql`. Sem ele o campo ainda funciona, mas usa só o que já existe nos animais. |
+| Foto não salva, com a mensagem "falta a variável IMGBB_API_KEY" | A chave do imgbb não está na Vercel (só no `.env.local`, que não vai para o site). Em *Settings → Environment Variables*, adicione `IMGBB_API_KEY` com a chave do imgbb, marque **Production** (e Preview, se usar) e faça *Redeploy*. |
 | Aviso "A foto de capa ainda não foi ativada" | Rode o `atualizacao-v8.sql` (Parte 3). |
 | Aviso de 2 semanas / do dia não chega | Confira `CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_*` e `EMAIL_GESTOR` na Vercel, o Redeploy, e rode a tarefa em *Settings → Cron Jobs → Run*. O adotante precisa ter e-mail no cadastro (senão só a gestão recebe) e o animal precisa estar em *Adotado* e não castrado. |
 | Projeto pausado no Supabase | Clique em **Restore** e confirme se o cron diário está ativo (Parte 9). |
