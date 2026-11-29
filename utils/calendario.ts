@@ -1,4 +1,9 @@
-// Local no projeto: utils/calendario.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Funções puras para o lembrete de castração: texto do mês, links de
 // calendário (Google e Outlook) e arquivo .ics (abre em qualquer calendário,
 // inclusive Outlook, Google, Apple).

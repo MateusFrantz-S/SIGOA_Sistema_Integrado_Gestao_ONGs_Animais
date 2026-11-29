@@ -1,4 +1,9 @@
-// Local no projeto: app/api/lembrete-castracao/route.ts (SUBSTITUA o arquivo existente)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Chamado quando um animal NÃO castrado é adotado. Envia o e-mail de aviso ao
 // adotante e à gestão da ONG. Se a castração já estiver a 14 dias ou menos, o
 // aviso de "2 semanas" é dado como coberto por este e-mail. Só usuários logados.

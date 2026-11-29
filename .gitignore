@@ -44,4 +44,9 @@ Claude outputs/
 .env*.local
 node_modules/
 .next/
-Claude outputs/
+
+# arquivos pessoais e de trabalho (não publicar)
+.claude/
+.vscode/
+*.zip
+*.log

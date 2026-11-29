@@ -1,4 +1,9 @@
-// Local no projeto: app/auth/confirmar/route.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Recebe o link do e-mail de recuperação de senha, valida o código (uso único)
 // e leva a pessoa para a tela de escolher a nova senha.
 import { NextResponse, type NextRequest } from 'next/server'

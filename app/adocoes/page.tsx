@@ -1,4 +1,9 @@
-// Local no projeto: app/adocoes/page.tsx (SUBSTITUA o arquivo existente)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 import { createClient } from '@/utils/supabase/server'
 import KanbanAdocoes from '@/components/KanbanAdocoes'
 import { buscarCapas } from '@/utils/capas'

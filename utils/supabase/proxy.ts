@@ -1,4 +1,9 @@
-// Local no projeto: utils/supabase/proxy.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Verifica o login a cada requisição: quem NÃO está logado é enviado para
 // /login (não vê nenhuma página); quem está logado e abre /login volta ao
 // painel. Também renova a sessão (cookies) do Supabase.

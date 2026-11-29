@@ -28,6 +28,6 @@
     "typescript": "^5"
   },
   "description": "SIGOA — Sistema Integrado de Gestão para ONGs de Animais",
-  "author": "Mateus Frantz Schmidt",
-  "license": "MIT"
+  "author": "Mateus Frantz Schmidt (MFS)",
+  "license": "SEE LICENSE IN LICENSE"
 }

@@ -1,4 +1,9 @@
-// Local no projeto: utils/capas.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Descobre a foto de capa de cada animal (a marcada como capa; se não houver,
 // a primeira foto enviada). Se a tabela de fotos ainda não existe, devolve vazio
 // e as telas mostram o emoji normalmente.
@@ -8,7 +13,7 @@ export async function buscarCapas(supabase: SupabaseClient): Promise<Record<stri
   let { data, error }: { data: any[] | null; error: any } = await supabase
     .from('animal_fotos').select('animal_id, url, url_miniatura, capa, criado_em').order('criado_em')
   if (error) {
-    // coluna "capa" ainda não criada (atualizacao-v8.sql): tenta sem ela
+    // coluna "capa" ainda não criada (02-fotos-animais.sql): tenta sem ela
     const r = await supabase.from('animal_fotos').select('animal_id, url, url_miniatura, criado_em').order('criado_em')
     data = r.data; error = r.error
   }

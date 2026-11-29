@@ -1,4 +1,9 @@
-// Local no projeto: app/api/esqueci-senha/route.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // "Esqueci a senha": recebe usuário ou e-mail, gera um link de recuperação
 // (válido por pouco tempo, uso único) e envia por e-mail pelo SMTP do site.
 // A resposta é sempre a mesma, exista ou não o usuário, para não revelar quem tem conta.

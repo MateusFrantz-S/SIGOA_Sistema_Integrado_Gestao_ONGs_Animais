@@ -1,4 +1,9 @@
-// Local no projeto: components/FiltrosAnimalBar.tsx (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Barra de pesquisa e filtros de animais (usada em Cadastro, Controle clínico e Adoções).
 'use client'
 import { FAIXAS_IDADE, FILTROS_VAZIOS, FiltrosAnimal, ETAPA_STATUS, filtrosAtivos } from '@/utils/animais'

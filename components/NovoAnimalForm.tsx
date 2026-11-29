@@ -1,4 +1,9 @@
-// Local no projeto: components/NovoAnimalForm.tsx (SUBSTITUA o arquivo existente)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Formulário de animal, usado para CADASTRAR (sem a prop "animal") e para
 // EDITAR (com "animal"). Inclui: chave ativar/desativar "castrado" (se não
 // for castrado, a data prevista é calculada sozinha) e lista de

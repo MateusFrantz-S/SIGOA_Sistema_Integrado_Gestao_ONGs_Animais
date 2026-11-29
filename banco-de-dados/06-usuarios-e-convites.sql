@@ -1,37 +1,43 @@
 -- ============================================================================
--- SIGOA — Administrador, usuários e convites
--- Rode UMA vez no Supabase: SQL Editor > New query > cole tudo > Run.
--- Depois rode de novo o seguranca-login.sql (ele protege estas tabelas).
+-- SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+-- © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados.
+-- Uso permitido somente conforme o arquivo LICENSE do projeto.
+-- ============================================================================
+--  ARQUIVO 6 DE 8 — USUÁRIOS, ADMINISTRADOR E CONVITES
 --
--- Como funciona:
---  * "perfis": uma linha por usuário (e-mail, nome de usuário, papel).
---  * O PRIMEIRO usuário do sistema vira ADMINISTRADOR automaticamente.
---    Os demais entram como "usuario" (acesso a tudo, menos gerenciar usuários).
---  * "convites": links únicos enviados por e-mail para novas pessoas.
+--  O QUE FAZ: prepara o controle de quem pode entrar no sistema.
+--    • O PRIMEIRO usuário criado vira ADMINISTRADOR automaticamente.
+--    • Os demais são "usuário": veem e fazem tudo, menos criar outros usuários.
+--    • O administrador pode convidar pessoas por e-mail (link de uso único).
+--
+--  QUANDO RODAR: uma vez, DEPOIS de criar o primeiro usuário em
+--  Authentication → Users (GUIA-NOVA-ONG, Parte 7).
+--  COMO: Supabase → SQL Editor → New query → cole TUDO → Run.
+--  Pode rodar de novo sem problema.
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS perfis (
-  id         UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  email      TEXT NOT NULL,
-  usuario    TEXT NOT NULL,                 -- nome de usuário para o login (sem @)
-  nome       TEXT,
-  papel      TEXT NOT NULL DEFAULT 'usuario' CHECK (papel IN ('admin', 'usuario')),
-  criado_em  TIMESTAMPTZ NOT NULL DEFAULT now()
+    id         UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    email      TEXT NOT NULL,
+    usuario    TEXT NOT NULL,                 -- nome de usuário para o login (sem @)
+    nome       TEXT,
+    papel      TEXT NOT NULL DEFAULT 'usuario' CHECK (papel IN ('admin', 'usuario')),
+    criado_em  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS perfis_usuario_unico ON perfis (lower(usuario));
 CREATE UNIQUE INDEX IF NOT EXISTS perfis_email_unico   ON perfis (lower(email));
 
 CREATE TABLE IF NOT EXISTS convites (
-  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  email       TEXT NOT NULL,
-  token       TEXT NOT NULL UNIQUE,         -- código secreto do link
-  criado_por  UUID REFERENCES auth.users(id) ON DELETE SET NULL,
-  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  expira_em   TIMESTAMPTZ NOT NULL DEFAULT now() + INTERVAL '7 days',
-  usado_em    TIMESTAMPTZ
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email       TEXT NOT NULL,
+    token       TEXT NOT NULL UNIQUE,         -- código secreto do link
+    criado_por  UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expira_em   TIMESTAMPTZ NOT NULL DEFAULT now() + INTERVAL '7 days',
+    usado_em    TIMESTAMPTZ
 );
 
--- Cria o perfil sozinho sempre que um usuário é criado no login.
+-- Cria o perfil sozinho sempre que um usuário é criado no login
 CREATE OR REPLACE FUNCTION public.criar_perfil_novo_usuario()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -57,10 +63,9 @@ $$;
 
 DROP TRIGGER IF EXISTS trg_criar_perfil ON auth.users;
 CREATE TRIGGER trg_criar_perfil AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.criar_perfil_novo_usuario();
+    FOR EACH ROW EXECUTE FUNCTION public.criar_perfil_novo_usuario();
 
--- Usuários que JÁ existem (criados antes desta atualização) ganham perfil:
--- o mais antigo vira administrador.
+-- Usuários que já existiam ganham perfil (o mais antigo vira administrador)
 INSERT INTO perfis (id, email, usuario, papel)
 SELECT t.id, t.email,
        t.base || CASE WHEN t.rn > 1 THEN t.rn::text ELSE '' END,
@@ -75,17 +80,17 @@ FROM (
 ) t
 ON CONFLICT DO NOTHING;
 
--- Segurança: usuários logados só LEEM perfis. Quem cria/altera/apaga usuários é
--- o servidor do site (chave secreta), e só para o administrador.
+-- Segurança: usuários logados só LEEM os perfis. Quem cria, altera ou apaga
+-- usuários é o servidor do site (com a chave secreta), e só para o administrador.
 ALTER TABLE perfis ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "perfis_leitura" ON perfis;
 CREATE POLICY "perfis_leitura" ON perfis FOR SELECT TO authenticated USING (true);
 REVOKE ALL ON perfis FROM anon, authenticated;
 GRANT SELECT ON perfis TO authenticated;
 
--- Convites: ninguém no navegador lê ou altera (o código secreto não pode vazar).
+-- Convites: ninguém no navegador lê ou altera (o código secreto não pode vazar)
 ALTER TABLE convites ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON convites FROM anon, authenticated;
 
--- Para conferir quem é administrador:
--- SELECT usuario, email, papel FROM perfis ORDER BY criado_em;
+-- Para conferir quem é administrador, rode:
+--   SELECT usuario, email, papel FROM perfis ORDER BY criado_em;

@@ -1,11 +1,16 @@
-// Local no projeto: utils/avisosCastracao.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Avisos de castração por e-mail. Três momentos:
 //   'adocao'       — logo que o animal (não castrado) é adotado
 //   'duas_semanas' — 14 dias antes da data prevista
 //   'no_dia'       — no dia previsto
 // Cada e-mail vai para o adotante (se tiver e-mail) e para a gestão da ONG
 // (variável EMAIL_GESTOR) e leva os botões de Google Agenda / Outlook e o .ics.
-// A tabela castracao_avisos (atualizacao-v8.sql) impede e-mail repetido.
+// A tabela castracao_avisos (03-avisos-castracao.sql) impede e-mail repetido.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { emailConfigurado, enviarEmail } from './email'
 import { dataBR, gerarICS, linkGoogle, linkOutlook, mesPorExtenso } from './calendario'

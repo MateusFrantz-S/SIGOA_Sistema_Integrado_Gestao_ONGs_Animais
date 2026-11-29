@@ -1,4 +1,9 @@
-// Local no projeto: utils/animais.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Funções e textos comuns às telas de animais: status, idade e filtros.
 
 export const especieIcone: Record<string, string> = { Gato: '🐱', Cachorro: '🐶' }

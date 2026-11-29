@@ -1,4 +1,9 @@
-// Local no projeto: components/AnimaisLista.tsx (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Tela de Cadastro de animal: botão "Cadastrar animal" (abre o formulário numa
 // janela), pesquisa, filtros e cartões em páginas (cerca de 9 por página,
 // ajustado ao tamanho da tela).

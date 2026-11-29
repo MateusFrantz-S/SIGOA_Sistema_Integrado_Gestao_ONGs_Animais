@@ -1,4 +1,9 @@
-// Local no projeto: utils/email.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Envio de e-mail por SMTP (nodemailer). Só roda no servidor.
 // Variáveis no .env.local / Vercel (NÃO começam com NEXT_PUBLIC_):
 //   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_REMETENTE, EMAIL_GESTOR

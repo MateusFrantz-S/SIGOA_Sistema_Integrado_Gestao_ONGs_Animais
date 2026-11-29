@@ -1,4 +1,9 @@
-// Local no projeto: utils/castracao.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Cálculo automático da data prevista de castração.
 // Regra: castração recomendada aos 6 meses de idade.
 //  - Se há data de nascimento estimada: nascimento + 6 meses.

@@ -39,7 +39,7 @@ CRON_SECRET=uma-senha-longa-inventada-por-voce
 - `EMAIL_GESTOR` aceita vários e-mails separados por vírgula (todos recebem os mesmos avisos).
 - `SUPABASE_SERVICE_ROLE_KEY` e `CRON_SECRET` são necessárias para a tarefa diária (2 semanas antes e no dia).
 
-Depois de salvar as variáveis na Vercel, faça **Redeploy**. Rode também o `banco-de-dados/atualizacao-v8.sql` no Supabase (cria a tabela que evita e-mails repetidos).
+Depois de salvar as variáveis na Vercel, faça **Redeploy**. Rode também o `banco-de-dados/03-avisos-castracao.sql` no Supabase (cria a tabela que evita e-mails repetidos) e depois o `08-seguranca-login.sql`.
 
 ## 4. Testar
 1. Cadastre um animal **não castrado** e um adotante **com e-mail**; vincule e mova o card para **Adotado**: chega o aviso da adoção.

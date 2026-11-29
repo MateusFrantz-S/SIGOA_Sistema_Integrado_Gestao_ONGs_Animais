@@ -1,4 +1,9 @@
-// Local no projeto: utils/sincronizarAdocao.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Mantém o kanban de Adoções coerente com o Controle clínico:
 //  - animal com tratamento em andamento  -> "Em tratamento clínico"
 //  - todos os tratamentos concluídos     -> "Em processo de adoção" (se já há

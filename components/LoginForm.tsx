@@ -1,4 +1,9 @@
-// Local no projeto: components/LoginForm.tsx (SUBSTITUA o arquivo existente)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Formulário de login com USUÁRIO ou E-MAIL e senha, e link "Esqueci a senha".
 // O login passa pela rota /api/entrar (o servidor descobre o e-mail do usuário).
 'use client'

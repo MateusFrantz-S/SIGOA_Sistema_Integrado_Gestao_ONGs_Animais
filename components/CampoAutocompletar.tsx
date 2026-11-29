@@ -1,4 +1,9 @@
-// Local no projeto: components/CampoAutocompletar.tsx (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Campo de texto com sugestões: conforme a pessoa digita, aparecem os itens mais
 // parecidos (começa com..., contém..., ou parecido com erro de digitação).
 //  - somenteLista = false (raça, cor): pode digitar um valor novo; aparece a opção

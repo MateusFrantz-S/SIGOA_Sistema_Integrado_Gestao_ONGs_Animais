@@ -1,4 +1,9 @@
-// Local no projeto: components/IniciarTratamentoForm.tsx (SUBSTITUA o arquivo existente)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // "Abre" um tratamento para um animal que ainda não tem nenhum em
 // andamento — é o que faz o animal aparecer no kanban clínico.
 'use client'

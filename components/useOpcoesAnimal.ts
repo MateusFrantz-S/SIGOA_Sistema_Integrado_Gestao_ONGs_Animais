@@ -1,4 +1,9 @@
-// Local no projeto: components/useOpcoesAnimal.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Listas de espécie, raça e cor: vêm da tabela opcoes_animal + o que já existe nos
 // animais cadastrados. Se a tabela ainda não existe (SQL da V9 não rodado), continua
 // funcionando só com o que já está nos animais.
@@ -62,12 +67,12 @@ export function useOpcoesAnimal() {
     const nome = nomeDigitado.trim().replace(/\s+/g, ' ')
     if (!nome) return 'Escolha antes a ' + (tipo === 'raca' ? 'raça.' : 'espécie.')
     const { data, error } = await supabase.from('opcoes_animal').select('id, nome').eq('tipo', tipo)
-    if (error) return 'Rode o arquivo banco-de-dados/atualizacao-v9.sql no Supabase para usar emojis.'
+    if (error) return 'Rode o arquivo banco-de-dados/04-listas-especie-raca-cor.sql no Supabase para usar emojis.'
     const achado = ((data ?? []) as { id: string; nome: string }[]).find((x) => normalizar(x.nome) === normalizar(nome))
     const r = achado
       ? await supabase.from('opcoes_animal').update({ emoji: emoji || null }).eq('id', achado.id)
       : await supabase.from('opcoes_animal').insert({ tipo, nome, emoji: emoji || null })
-    if (r.error) return r.error.message.includes('emoji') ? 'Rode o arquivo banco-de-dados/atualizacao-v9.sql no Supabase para usar emojis.' : r.error.message
+    if (r.error) return r.error.message.includes('emoji') ? 'Rode o arquivo banco-de-dados/04-listas-especie-raca-cor.sql no Supabase para usar emojis.' : r.error.message
     guardarEmoji(tipo, achado?.nome ?? nome, emoji)
     setListas((l) => ({ ...l, [tipo]: juntar(l[tipo], [nome]) }))
     return null

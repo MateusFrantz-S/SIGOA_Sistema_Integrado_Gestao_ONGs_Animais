@@ -1,21 +1,78 @@
-MIT License
+SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+LICENÇA DE USO — CÓDIGO VISÍVEL, TODOS OS DIREITOS RESERVADOS
+Copyright © 2026 Mateus Frantz Schmidt ("MFS" ou "Autor"). Todos os direitos reservados.
+Marca de autoria: MFS-SIGOA-2026
 
-Copyright (c) 2026 Mateus Frantz Schmidt
+RESUMO EM LINGUAGEM SIMPLES (não substitui o texto completo abaixo)
+  Pode:    instalar e usar o SIGOA, sem alterar o código, para cuidar da sua ONG
+           ou do seu projeto de proteção animal, sem fins lucrativos.
+  Não pode: alterar o código, copiar partes dele para outro projeto, remover as
+           assinaturas "MFS", vender, alugar, oferecer como serviço pago ou
+           redistribuir o sistema sem autorização por escrito do Autor.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+SUMMARY (English): The source code is visible, but this is NOT open-source software.
+You may install and use an UNMODIFIED copy for your own non-profit animal-rescue work.
+Modifying, copying parts of it, removing the "MFS" signatures, redistributing, selling,
+renting or offering it as a paid service requires written permission from the Author.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+------------------------------------------------------------------------------
+1. DEFINIÇÕES
+"Software" é o SIGOA: código-fonte, scripts SQL, estilos, textos, guias, imagens,
+logotipo e demais arquivos deste repositório, em qualquer versão.
+"Usuário" é quem instala ou usa o Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. PERMISSÕES (limitadas, gratuitas, não exclusivas, intransferíveis e revogáveis)
+2.1. Ler o código-fonte para conhecê-lo e avaliá-lo.
+2.2. Instalar e executar UMA cópia INALTERADA do Software, para uso próprio em
+     atividades de proteção animal sem fins lucrativos (ONGs, abrigos, grupos de
+     resgate e protetores independentes), configurando-o apenas pelos meios
+     previstos nos guias: variáveis de ambiente, painéis do Supabase, da Vercel e
+     do imgbb, e execução dos arquivos SQL fornecidos, sem editá-los.
+2.3. Criar uma cópia ("fork") do repositório exclusivamente para publicar o
+     Software inalterado conforme o item 2.2.
+
+3. PROIBIÇÕES (dependem de autorização prévia e por escrito do Autor)
+3.1. Modificar, adaptar, traduzir, combinar ou criar obras derivadas do Software.
+3.2. Copiar o Software, ou qualquer parte dele, para outro projeto, produto ou serviço.
+3.3. Remover, ocultar ou alterar avisos de direitos autorais, assinaturas "MFS",
+     o rodapé de autoria, cabeçalhos de arquivo, a marca "MFS-SIGOA-2026" ou
+     qualquer outra identificação de autoria.
+3.4. Vender, alugar, emprestar, licenciar, sublicenciar ou ceder o Software, a
+     instalação, o acesso ou o suporte, de forma onerosa ou como parte de produto
+     comercial.
+3.5. Oferecer o Software a terceiros como serviço hospedado (SaaS) ou usá-lo para
+     fins comerciais ou com fins lucrativos.
+3.6. Publicar ou distribuir o Software, modificado ou não, fora do repositório
+     oficial, salvo o fork previsto no item 2.3.
+3.7. Usar o nome "SIGOA" ou "MFS" de modo que sugira autoria, aprovação ou
+     parceria do Autor.
+
+4. TITULARIDADE
+O Software é protegido pela legislação brasileira (Lei nº 9.609/1998, Lei de
+Software, e Lei nº 9.610/1998, Lei de Direitos Autorais) e por tratados
+internacionais. O Autor mantém todos os direitos. Esta licença não transfere
+propriedade nem concede direito algum além dos expressamente descritos.
+
+5. DADOS, CHAVES E RESPONSABILIDADE DO USUÁRIO
+Cada instalação usa o banco, as chaves e os serviços do próprio Usuário. O
+Usuário é o único responsável pelos dados que cadastra (inclusive dados
+pessoais, nos termos da LGPD), pela guarda das suas chaves e senhas e pelos
+custos de serviços de terceiros (Supabase, Vercel, imgbb, e-mail).
+
+6. SEM GARANTIA
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIA DE QUALQUER
+TIPO, EXPRESSA OU IMPLÍCITA. O AUTOR NÃO RESPONDE POR PERDAS DE DADOS, DANOS OU
+PREJUÍZOS DECORRENTES DO USO OU DA IMPOSSIBILIDADE DE USO DO SOFTWARE.
+
+7. VIGÊNCIA E RESCISÃO
+Esta licença vale enquanto o Usuário cumprir estes termos. Qualquer violação a
+encerra automaticamente, e o Usuário deve cessar o uso e apagar as cópias do
+Software, sem prejuízo das medidas legais cabíveis. O Autor pode revogar a
+licença de quem a descumprir.
+
+8. AUTORIZAÇÕES E CONTATO
+Pedidos de autorização (modificação, uso comercial, parcerias) devem ser feitos
+ao Autor pelo perfil dele no GitHub: https://github.com/MateusFrantz-S
+
+9. LEI APLICÁVEL
+Estes termos são regidos pelas leis da República Federativa do Brasil.

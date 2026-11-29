@@ -1,4 +1,9 @@
-// Local no projeto: components/EditarAnimalButton.tsx (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Botão "Editar" do cartão do animal: abre o formulário preenchido num modal.
 'use client'
 import { useState } from 'react'

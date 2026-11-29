@@ -1,4 +1,9 @@
-// Local no projeto: components/useTamanhoPagina.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Quantos itens cabem por página, conforme o aparelho (tela).
 'use client'
 import { useEffect, useState, RefObject } from 'react'

@@ -1,4 +1,9 @@
-// Local no projeto: proxy.ts (arquivo novo, na PASTA PRINCIPAL, ao lado de package.json)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Porteiro do site: roda antes de qualquer página. Sem login → /login.
 // (No Next.js 16 o antigo "middleware.ts" se chama "proxy.ts".)
 import type { NextRequest } from 'next/server'

@@ -1,4 +1,9 @@
-// Local no projeto: components/Logo.tsx (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Logo do SIGOA: patinha com um coração na almofada, sobre fundo roxo→rosa
 // (paleta Drácula). Desenho original, feito para este projeto.
 export default function Logo({ size = 32 }: { size?: number }) {

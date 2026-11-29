@@ -1,7 +1,12 @@
 /* ============================================================================
+   SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+   © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+   Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+   este código sem autorização escrita do autor.
+   ============================================================================ */
+/* ============================================================================
    TEMA VISUAL DO SISTEMA (estilo Drácula) — arquivo único de estilos
-   Local no projeto: app/globals.css (substitui o arquivo criado pelo
-   create-next-app; não usamos Tailwind, só CSS puro, igual ao protótipo)
+   CSS puro (sem Tailwind)
    ============================================================================ */
 
 :root{

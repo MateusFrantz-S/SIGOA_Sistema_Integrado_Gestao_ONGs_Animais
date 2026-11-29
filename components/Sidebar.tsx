@@ -1,4 +1,9 @@
-// Local no projeto: components/Sidebar.tsx
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Menu lateral usado em todas as telas (renderizado pelo app/layout.tsx).
 // É um "client component" porque precisa saber qual página está ativa
 // (usePathname) e controlar a abertura do menu no celular (useState).
@@ -16,8 +21,6 @@ const itens = [
   { href: '/clinico', label: 'Controle clínico', icone: '▤' },
   { href: '/adocoes', label: 'Adoções', icone: '♥' },
   { href: '/pessoas', label: 'Pessoas', icone: '☺' },
-  // ▦ PRODUTOS/ESTOQUE DESATIVADO NO MVP 1 - basta descomentar a linha abaixo para reativar
-  // { href: '/produtos', label: 'Produtos', icone: '▦' },
 ]
 
 export default function Sidebar({ logado = false, ehAdmin = false, nome = '' }: { logado?: boolean; ehAdmin?: boolean; nome?: string }) {

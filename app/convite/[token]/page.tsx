@@ -1,4 +1,9 @@
-// Local no projeto: app/convite/[token]/page.tsx (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Página do link único de convite. Confere no servidor se o convite vale.
 import Link from 'next/link'
 import AceitarConviteForm from '@/components/AceitarConviteForm'

@@ -1,4 +1,9 @@
-// Local no projeto: app/api/convites/route.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Só o ADMINISTRADOR: criar convite (POST) e cancelar convite (DELETE).
 // O convite é um link único (uso único, vale 7 dias) enviado por e-mail.
 import { randomBytes } from 'crypto'
@@ -26,7 +31,7 @@ export async function POST(req: Request) {
   await db.from('convites').delete().eq('email', email).is('usado_em', null) // só um convite aberto por e-mail
   const token = randomBytes(24).toString('hex')
   const { error } = await db.from('convites').insert({ email, token, criado_por: admin.id })
-  if (error) return NextResponse.json({ erro: error.message.includes('convites') ? 'Rode o arquivo banco-de-dados/usuarios-admin.sql no Supabase.' : error.message }, { status: 500 })
+  if (error) return NextResponse.json({ erro: error.message.includes('convites') ? 'Rode o arquivo banco-de-dados/06-usuarios-e-convites.sql no Supabase.' : error.message }, { status: 500 })
 
   const link = `${origemDoSite(req)}/convite/${token}`
   let enviado = false, motivo: string | null = null

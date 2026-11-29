@@ -1,4 +1,9 @@
-// Local no projeto: components/useKanbanDrag.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Arrastar-e-soltar feito com eventos de ponteiro (mouse e toque), sem usar
 // o "drag and drop" nativo do navegador (que falha em alguns navegadores).
 // Uso: onPointerDown={(e) => iniciar(e, id)} no cartão e data-col="chave" na coluna.

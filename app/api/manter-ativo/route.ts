@@ -1,4 +1,9 @@
-// Local no projeto: app/api/manter-ativo/route.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Chamada todo dia pela Vercel (veja vercel.json). Faz uma consulta mínima ao
 // Supabase para o banco não ser pausado por inatividade (plano grátis: 7 dias).
 // Se a variável CRON_SECRET existir, só aceita quem enviar essa senha — a
@@ -17,7 +22,7 @@ export async function GET(req: Request) {
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
   const { data, error } = await supabase.rpc('manter_ativo')
   if (error) {
-    return NextResponse.json({ ok: false, erro: error.message, dica: 'Rode banco-de-dados/manter-ativo.sql no Supabase.' }, { status: 500 })
+    return NextResponse.json({ ok: false, erro: error.message, dica: 'Rode banco-de-dados/05-manter-ativo.sql no Supabase.' }, { status: 500 })
   }
   return NextResponse.json({ ok: true, banco: data, site: new Date().toISOString() })
 }

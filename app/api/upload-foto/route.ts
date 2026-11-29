@@ -1,4 +1,9 @@
-// Local no projeto: app/api/upload-foto/route.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Recebe UMA foto (já reduzida no navegador), envia ao imgbb.com com a chave
 // secreta guardada no servidor (IMGBB_API_KEY) e devolve os endereços.
 // Só usuários logados podem usar. A chave NUNCA vai para o navegador.

@@ -1,4 +1,9 @@
-// Local no projeto: utils/supabase/config.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // ============================================================================
 // ÚNICO LUGAR QUE DIZ "QUAL BANCO DE DADOS O SITE USA".
 //
@@ -16,13 +21,15 @@
 //     e copie a "Project URL" e a chave "Publishable key" (sb_publishable_...).
 //     NUNCA use a chave "secret" (sb_secret_...) aqui.
 //  3. Crie as tabelas: no Supabase abra "SQL Editor" → "New query", cole o
-//     conteúdo de  banco-de-dados/instalar-banco.sql  e clique em Run.
+//     conteúdo dos arquivos 01, 02, 03, 04 e 05 da pasta  banco-de-dados/  (um
+//     por vez, nessa ordem) e clique em Run em cada um. O 07 é opcional.
+//     A explicação de cada arquivo está em banco-de-dados/LEIA-ME.md.
 //  4. Crie o primeiro usuário: Authentication → Users → "Add user" (e-mail e
 //     senha, marque "Auto Confirm User"). Depois vá em Authentication →
 //     Sign In / Providers e DESLIGUE "Allow new users to sign up", para que
-//     só pessoas que você criar consigam entrar.
+//     só pessoas que você criar consigam entrar. Em seguida rode o arquivo 06.
 //  5. Feche o banco para visitantes: SQL Editor → cole o conteúdo de
-//     banco-de-dados/seguranca-login.sql e clique em Run.
+//     banco-de-dados/08-seguranca-login.sql e clique em Run.
 //  6. Coloque o endereço e a chave do passo 2 em:
 //       • No seu computador: arquivo  .env.local  na pasta do projeto
 //           NEXT_PUBLIC_SUPABASE_URL=https://SEU-PROJETO.supabase.co

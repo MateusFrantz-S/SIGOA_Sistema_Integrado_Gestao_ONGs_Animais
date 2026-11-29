@@ -1,4 +1,9 @@
-// Local no projeto: components/NovaPessoaForm.tsx (SUBSTITUA o arquivo existente)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Cadastro único de pessoa (sem animal). Serve para CRIAR e, com a prop
 // "pessoa", para EDITAR (dados e cargos). O vínculo com animal é feito na
 // tela de Adoções.

@@ -1,0 +1,6 @@
+/* AUTORIA */
+Projeto: SIGOA - Sistema Integrado de Gestao para ONGs de Animais
+Autor: Mateus Frantz Schmidt (MFS)
+Marca: MFS-SIGOA-2026
+Direitos: (c) 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados.
+Licenca: veja o arquivo LICENSE do repositorio.

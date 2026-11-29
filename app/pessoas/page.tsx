@@ -1,4 +1,9 @@
-// Local no projeto: app/pessoas/page.tsx (SUBSTITUA o arquivo existente)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 import { createClient } from '@/utils/supabase/server'
 import PessoasLista from '@/components/PessoasLista'
 
@@ -11,7 +16,7 @@ export default async function PessoasPage() {
   const { data: adocoes } = await supabase
     .from('adocoes').select('animal_id, pessoa_id, etapa').not('pessoa_id', 'is', null)
   const { data: animais } = await supabase.from('animais').select('id, nome, especie')
-  const animalPorId = new Map(((animais ?? []) as any[]).map((a) => [a.id, a]))
+  const animalPorId = new Map<string, any>(((animais ?? []) as any[]).map((a): [string, any] => [a.id, a]))
 
   const animaisPorPessoa: Record<string, { nome: string; especie: string; etapa: string }[]> = {}
   for (const ad of (adocoes ?? []) as any[]) {

@@ -1,8 +1,13 @@
-// Local no projeto: components/FotosAnimal.tsx (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Fotos do animal (SÓ fotos), hospedadas no imgbb.com.
 // Fluxo: a foto é reduzida no navegador (máx. 1600 px) → enviada à rota
 // /api/upload-foto (que usa a chave secreta do imgbb) → o ENDEREÇO devolvido
-// é salvo na tabela animal_fotos do Supabase (rode fotos-animais.sql).
+// é salvo na tabela animal_fotos do Supabase (rode 02-fotos-animais.sql).
 //  - Com "animalId" (edição): cada foto é enviada/removida na hora.
 //  - Sem "animalId" (cadastro novo): ficam como rascunho e o formulário
 //    envia depois que o animal for salvo (enviarFotos).
@@ -14,8 +19,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 
-const SQL_AVISO = 'As fotos ainda não foram ativadas no banco — rode o arquivo banco-de-dados/fotos-animais.sql no SQL Editor do Supabase.'
-const SQL_CAPA = 'A foto de capa ainda não foi ativada — rode o arquivo banco-de-dados/atualizacao-v8.sql no SQL Editor do Supabase.'
+const SQL_AVISO = 'As fotos ainda não foram ativadas no banco — rode o arquivo banco-de-dados/02-fotos-animais.sql no SQL Editor do Supabase.'
+const SQL_CAPA = 'A foto de capa ainda não foi ativada — rode o arquivo banco-de-dados/02-fotos-animais.sql no SQL Editor do Supabase.'
 const MAX_LADO = 1600
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 type Foto = { id: string; url: string; url_miniatura: string | null; nome_arquivo: string | null; capa?: boolean }

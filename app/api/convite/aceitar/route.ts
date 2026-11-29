@@ -1,4 +1,9 @@
-// Local no projeto: app/api/convite/aceitar/route.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Quem recebeu o convite escolhe usuário e senha. O convite é "gasto" antes de
 // criar a conta (uso único); se algo falhar, ele volta a valer.
 import { NextResponse } from 'next/server'

@@ -1,4 +1,9 @@
-// Local no projeto: utils/emojis.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Emoji de cada espécie e de cada raça (guardados em opcoes_animal.emoji).
 // Ordem de escolha: emoji da raça → emoji da espécie → padrão (🐱 / 🐶 / 🐾).
 'use client'

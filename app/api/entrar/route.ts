@@ -1,4 +1,9 @@
-// Local no projeto: app/api/entrar/route.ts (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Login com USUÁRIO ou E-MAIL. Se for um usuário (sem @), o servidor descobre o
 // e-mail dele (o e-mail nunca é mostrado ao visitante) e faz o login normal.
 import { NextResponse } from 'next/server'

@@ -1,4 +1,9 @@
-// Local no projeto: components/AnimalCard.tsx (arquivo novo)
+// ============================================================================
+// SIGOA — Sistema Integrado de Gestão para ONGs de Animais
+// © 2026 Mateus Frantz Schmidt (MFS). Todos os direitos reservados. [MFS-SIGOA-2026]
+// Protegido pelo arquivo LICENSE: é proibido modificar, redistribuir ou vender
+// este código sem autorização escrita do autor.
+// ============================================================================
 // Cartão do animal na tela de Cadastro. Clicar no cartão abre uma janela só
 // para VER os dados e o histórico médico (sem editar). O botão "Editar"
 // continua dentro do cartão e dentro da janela de detalhes.
