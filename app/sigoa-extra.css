@@ -93,3 +93,10 @@
 .nova-opcao { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .nova-opcao input { flex: 1 1 160px; }
 .info-adotante { padding: 9px 12px; border-radius: 10px; background: rgba(34,211,238,.12); font-size: 14px; }
+
+/* ===== Seletor de emoji ===== */
+.emoji-painel { margin-top: 8px; padding: 10px; border: 1px solid var(--border, #3f4254); border-radius: 10px; background: var(--surface, #343746); }
+.emoji-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; }
+.emoji-grade button { font-size: 22px; padding: 6px 0; background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+.emoji-grade button:hover { background: rgba(127,127,127,.2); }
+.emoji-grade button.ativo { border-color: #c9a8ff; background: rgba(168,130,255,.2); }

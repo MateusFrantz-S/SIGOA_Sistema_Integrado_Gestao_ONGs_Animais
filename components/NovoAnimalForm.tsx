@@ -12,6 +12,8 @@ import HistoricoMedico, { RegistroMedico } from './HistoricoMedico'
 import FotosAnimal, { enviarFotos } from './FotosAnimal'
 import CampoAutocompletar from './CampoAutocompletar'
 import { useOpcoesAnimal } from './useOpcoesAnimal'
+import SeletorEmoji from './SeletorEmoji'
+import { useIconeAnimal } from '@/utils/emojis'
 import { hojeISO, minimoISO, somarAnos, validarData } from '@/utils/datas'
 
 export type Tipo = { id: string; nome: string; categoria: string; especie_restricao: string | null; usa_status: boolean }
@@ -37,7 +39,8 @@ export default function NovoAnimalForm({
   const router = useRouter()
   const supabase = createClient()
   const editando = !!animal
-  const { listas, cadastrar } = useOpcoesAnimal()
+  const { listas, cadastrar, definirEmoji } = useOpcoesAnimal()
+  const { emojiDe } = useIconeAnimal()
   const [novaEspecie, setNovaEspecie] = useState<string | null>(null)
   const hoje = hojeISO(), minimo = minimoISO()
 
@@ -202,10 +205,16 @@ export default function NovoAnimalForm({
               <button type="button" className="btn ghost small" onClick={() => setNovaEspecie(null)}>Cancelar</button>
             </div>
           )}
+          <SeletorEmoji rotulo={`espécie ${form.especie}`} atual={emojiDe('especie', form.especie)}
+            aoEscolher={async (e) => { const m = await definirEmoji('especie', form.especie, e); if (m) setErro(m); else setErro(null) }} />
         </div>
         <div className="field"><label>Raça</label>
           <CampoAutocompletar valor={form.raca} aoMudar={(v) => campo('raca', v)} opcoes={listas.raca} nomeItem="raça" placeholder="Digite para buscar ou cadastrar (ex: SRD)"
             aoCadastrar={(n) => cadastrar('raca', n)} />
+          {form.raca.trim() !== '' && (
+            <SeletorEmoji rotulo={`raça ${form.raca.trim()}`} atual={emojiDe('raca', form.raca)}
+              aoEscolher={async (e) => { const m = await definirEmoji('raca', form.raca, e); if (m) setErro(m); else setErro(null) }} />
+          )}
         </div>
         <div className="field"><label>Cor</label>
           <CampoAutocompletar valor={form.cor} aoMudar={(v) => campo('cor', v)} opcoes={listas.cor} nomeItem="cor" placeholder="Digite para buscar ou cadastrar (ex: Preto e branco)"

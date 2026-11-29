@@ -96,7 +96,7 @@ export default function KanbanClinico({ tratamentos: tratamentosProp, adocaoPorA
                 >
                   <div className="top-row">
                     <span className="drag-handle" title="Arraste para mover">⠿</span>
-                    <AvatarAnimal especie={a.especie} foto={capaPorAnimal[a.id]} />
+                    <AvatarAnimal especie={a.especie} raca={a.raca} foto={capaPorAnimal[a.id]} />
                     <span className={`badge ${especieCor[a.especie] || 'purple'}`}>{a.especie}</span>
                   </div>
                   <h3>{a.nome}</h3>

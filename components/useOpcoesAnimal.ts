@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import { normalizar } from '@/utils/animais'
+import { guardarEmoji } from '@/utils/emojis'
 
 export type TipoOpcao = 'especie' | 'raca' | 'cor'
 type Listas = Record<TipoOpcao, string[]>
@@ -56,5 +57,21 @@ export function useOpcoesAnimal() {
     return nome
   }, [supabase, listas])
 
-  return { listas, cadastrar }
+  /** Define (ou remove, com '') o emoji de uma espécie/raça; cria o item se ainda não existir. Devolve mensagem de erro ou null. */
+  const definirEmoji = useCallback(async (tipo: 'especie' | 'raca', nomeDigitado: string, emoji: string): Promise<string | null> => {
+    const nome = nomeDigitado.trim().replace(/\s+/g, ' ')
+    if (!nome) return 'Escolha antes a ' + (tipo === 'raca' ? 'raça.' : 'espécie.')
+    const { data, error } = await supabase.from('opcoes_animal').select('id, nome').eq('tipo', tipo)
+    if (error) return 'Rode o arquivo banco-de-dados/atualizacao-v9.sql no Supabase para usar emojis.'
+    const achado = ((data ?? []) as { id: string; nome: string }[]).find((x) => normalizar(x.nome) === normalizar(nome))
+    const r = achado
+      ? await supabase.from('opcoes_animal').update({ emoji: emoji || null }).eq('id', achado.id)
+      : await supabase.from('opcoes_animal').insert({ tipo, nome, emoji: emoji || null })
+    if (r.error) return r.error.message.includes('emoji') ? 'Rode o arquivo banco-de-dados/atualizacao-v9.sql no Supabase para usar emojis.' : r.error.message
+    guardarEmoji(tipo, achado?.nome ?? nome, emoji)
+    setListas((l) => ({ ...l, [tipo]: juntar(l[tipo], [nome]) }))
+    return null
+  }, [supabase])
+
+  return { listas, cadastrar, definirEmoji }
 }

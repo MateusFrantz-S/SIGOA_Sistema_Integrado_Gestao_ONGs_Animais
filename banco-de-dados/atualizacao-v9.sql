@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS opcoes_animal (
   criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Emoji opcional de cada espécie/raça (aparece no lugar da foto)
+ALTER TABLE opcoes_animal ADD COLUMN IF NOT EXISTS emoji TEXT;
+
 -- Não deixa cadastrar duas vezes o mesmo item (sem diferenciar maiúsculas/minúsculas)
 CREATE UNIQUE INDEX IF NOT EXISTS idx_opcoes_animal_unica ON opcoes_animal (tipo, lower(btrim(nome)));
 

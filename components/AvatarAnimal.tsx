@@ -1,8 +1,10 @@
-// Local no projeto: components/AvatarAnimal.tsx (arquivo novo)
-// Mostra a foto de capa do animal; sem foto, mostra o emoji da espécie.
-import { especieIcone } from '@/utils/animais'
+// Local no projeto: components/AvatarAnimal.tsx (SUBSTITUA o arquivo existente)
+// Mostra a foto de capa do animal; sem foto, mostra o emoji (da raça, senão da espécie).
+'use client'
+import { useIconeAnimal } from '@/utils/emojis'
 
-export default function AvatarAnimal({ especie, foto }: { especie: string; foto?: string | null }) {
+export default function AvatarAnimal({ especie, raca, foto }: { especie: string; raca?: string | null; foto?: string | null }) {
+  const { icone } = useIconeAnimal()
   if (foto) {
     return (
       <div className="avatar com-foto">
@@ -11,5 +13,5 @@ export default function AvatarAnimal({ especie, foto }: { especie: string; foto?
       </div>
     )
   }
-  return <div className="avatar">{especieIcone[especie] || '🐾'}</div>
+  return <div className="avatar">{icone(especie, raca)}</div>
 }

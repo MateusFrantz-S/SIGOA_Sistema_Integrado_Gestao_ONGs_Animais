@@ -10,7 +10,8 @@ import EditarAnimalButton from './EditarAnimalButton'
 import { GaleriaFotos } from './FotosAnimal'
 import { tiposRegistro, RegistroMedico } from './HistoricoMedico'
 import type { StatusOpcao, Tipo } from './NovoAnimalForm'
-import { ETAPA_STATUS, especieIcone } from '@/utils/animais'
+import { ETAPA_STATUS } from '@/utils/animais'
+import { useIconeAnimal } from '@/utils/emojis'
 
 const br = (iso?: string | null) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') : '—')
 
@@ -23,6 +24,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
   const [erro, setErro] = useState<string | null>(null)
   const [etapa, setEtapa] = useState<string | null>(null)
   const [adotante, setAdotante] = useState<string | null>(null)
+  const { icone } = useIconeAnimal()
 
   useEffect(() => {
     let ativo = true
@@ -64,7 +66,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
     <div className="modal-fundo aberto" onClick={(e) => { if (e.target === e.currentTarget) aoFechar() }}>
       <div className="modal largo">
         <div className="modal-header">
-          <h2>{a ? `${especieIcone[a.especie] || '🐾'} ${a.nome}` : 'Cadastro do animal'}{etapa && ETAPA_STATUS[etapa] && <span className={`badge ${ETAPA_STATUS[etapa].cor}`} style={{ marginLeft: 10, verticalAlign: 'middle' }}>{ETAPA_STATUS[etapa].texto}</span>}</h2>
+          <h2>{a ? `${icone(a.especie, a.raca)} ${a.nome}` : 'Cadastro do animal'}{etapa && ETAPA_STATUS[etapa] && <span className={`badge ${ETAPA_STATUS[etapa].cor}`} style={{ marginLeft: 10, verticalAlign: 'middle' }}>{ETAPA_STATUS[etapa].texto}</span>}</h2>
           <button className="modal-fechar" onClick={aoFechar}>✕</button>
         </div>
 
