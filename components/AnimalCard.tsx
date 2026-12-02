@@ -9,14 +9,12 @@
 // continua dentro do cartão e dentro da janela de detalhes.
 'use client'
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
 import EditarAnimalButton from './EditarAnimalButton'
-import { GaleriaFotos } from './FotosAnimal'
-import { tiposRegistro, RegistroMedico } from './HistoricoMedico'
+import AnimalDetalheModal from './AnimalDetalheModal'
+import type { RegistroMedico } from './HistoricoMedico'
 import type { StatusOpcao, Tipo } from './NovoAnimalForm'
 import AvatarAnimal from './AvatarAnimal'
 import { ETAPA_STATUS, especieCor } from '@/utils/animais'
-import { useIconeAnimal } from '@/utils/emojis'
 
 const br = (iso?: string | null) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') : '—')
 
@@ -24,7 +22,6 @@ export default function AnimalCard({
   animal: a, historico, tipos, statusOpcoes, etapa, capa, adotante,
 }: { animal: any; historico: RegistroMedico[]; tipos: Tipo[]; statusOpcoes: StatusOpcao[]; etapa?: string; capa?: string | null; adotante?: string }) {
   const [aberto, setAberto] = useState(false)
-  const { icone } = useIconeAnimal()
   const status = etapa ? ETAPA_STATUS[etapa] : undefined
 
   const condicoes = (a.animal_condicoes ?? []).map((c: any) => ({
@@ -77,61 +74,7 @@ export default function AnimalCard({
         {botaoEditar}
       </div>
 
-      {aberto && createPortal(
-        <div className="modal-fundo aberto" onClick={(e) => { if (e.target === e.currentTarget) setAberto(false) }}>
-          <div className="modal largo">
-            <div className="modal-header">
-              <h2>{icone(a.especie, a.raca)} {a.nome}{status && <span className={`badge ${status.cor}`} style={{ marginLeft: 10, verticalAlign: 'middle' }}>{status.texto}</span>}</h2>
-              <button className="modal-fechar" onClick={() => setAberto(false)}>✕</button>
-            </div>
-
-            {adotante && <div className="info-adotante" style={{ marginBottom: 14 }}>🏠 {adotante}</div>}
-
-            <div className="detalhe-grid">
-              <div><span>Espécie</span>{a.especie}</div>
-              <div><span>Raça</span>{a.raca || '—'}</div>
-              <div><span>Cor</span>{a.cor || '—'}</div>
-              <div><span>Nascimento (estimado)</span>{br(a.data_nascimento_estimada)}</div>
-              <div><span>Data do resgate</span>{br(a.data_resgate)}</div>
-              <div><span>Local do resgate</span>{a.local_resgate || '—'}</div>
-              <div><span>Castração</span>
-                {a.castrado ? `Castrado${a.data_castracao_realizada ? ' em ' + br(a.data_castracao_realizada) : ''}` : `Não castrado — prevista para ${br(a.data_castracao_prevista)}`}
-              </div>
-            </div>
-            {a.descricao && <p style={{ margin: '4px 0 16px' }}>{a.descricao}</p>}
-
-            <div className="section-title" style={{ marginTop: 8 }}>Doenças / deficiências</div>
-            {a.animal_condicoes?.length ? (
-              <div className="badge-row" style={{ marginTop: 0, marginBottom: 16 }}>
-                {a.animal_condicoes.map((c: any) => (
-                  <span key={c.id} className="badge red">
-                    {c.tipos_condicao?.nome}{c.opcoes_status_condicao ? `: ${c.opcoes_status_condicao.nome}` : ''}{c.observacoes ? ` — ${c.observacoes}` : ''}
-                  </span>
-                ))}
-              </div>
-            ) : <p style={{ marginBottom: 16 }}>Nenhuma registrada.</p>}
-
-            <div className="section-title">Fotos</div>
-            <GaleriaFotos animalId={a.id} />
-
-            <div className="section-title">Histórico médico</div>
-            {historico.length === 0 && <p style={{ marginBottom: 16 }}>Nenhum registro médico.</p>}
-            {historico.map((h) => (
-              <div className="historico-linha" key={h.id}>
-                <div>
-                  <span className="badge purple" style={{ marginRight: 8 }}>{tiposRegistro[h.tipo] ?? h.tipo}</span>
-                  <strong>{br(h.data_registro)}</strong>
-                  {h.veterinario && <span style={{ color: 'var(--text-muted)' }}> · {h.veterinario}</span>}
-                </div>
-                <div style={{ marginTop: 6, color: 'var(--text-muted)', whiteSpace: 'pre-wrap' }}>{h.descricao}</div>
-              </div>
-            ))}
-
-            <div style={{ marginTop: 18 }}>{botaoEditar}</div>
-          </div>
-        </div>,
-        document.body
-      )}
+      {aberto && <AnimalDetalheModal animalId={a.id} aoFechar={() => setAberto(false)} />}
     </>
   )
 }
