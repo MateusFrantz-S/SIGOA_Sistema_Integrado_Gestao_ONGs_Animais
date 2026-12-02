@@ -15,6 +15,7 @@ import EditarAnimalButton from './EditarAnimalButton'
 import { GaleriaFotos } from './FotosAnimal'
 import { tiposRegistro, RegistroMedico } from './HistoricoMedico'
 import type { StatusOpcao, Tipo } from './NovoAnimalForm'
+import VinculoAdocaoModal, { VinculoInfo } from './VinculoAdocaoModal'
 import { ETAPA_STATUS } from '@/utils/animais'
 import { useIconeAnimal } from '@/utils/emojis'
 
@@ -29,6 +30,9 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
   const [erro, setErro] = useState<string | null>(null)
   const [etapa, setEtapa] = useState<string | null>(null)
   const [adotante, setAdotante] = useState<string | null>(null)
+  const [vinculo, setVinculo] = useState<VinculoInfo | null>(null)
+  const [editandoVinculo, setEditandoVinculo] = useState(false)
+  const [recarga, setRecarga] = useState(0)
   const { icone } = useIconeAnimal()
 
   useEffect(() => {
@@ -41,14 +45,15 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
       if (!ativo) return
       if (error || !data) { setErro(error?.message ?? 'Animal não encontrado.'); return }
       setA(data)
-      const { data: ad } = await supabase.from('adocoes').select('etapa, pessoa_id').eq('animal_id', animalId).order('criado_em', { ascending: false }).limit(1).maybeSingle()
+      const { data: ad } = await supabase.from('adocoes').select('id, etapa, pessoa_id, data_adocao').eq('animal_id', animalId).order('criado_em', { ascending: false }).limit(1).maybeSingle()
       if (!ativo) return
       setEtapa((ad as any)?.etapa ?? null)
-      setAdotante(null)
+      setAdotante(null); setVinculo(null)
       if ((ad as any)?.pessoa_id) {
         const { data: pes } = await supabase.from('pessoas').select('nome').eq('id', (ad as any).pessoa_id).maybeSingle()
         const nome = (pes as any)?.nome
         if (ativo && nome) {
+          setVinculo({ adocaoId: (ad as any).id, animalId, animalNome: (data as any)?.nome ?? '', pessoaId: (ad as any).pessoa_id, pessoaNome: nome, etapa: (ad as any).etapa, dataAdocao: (ad as any).data_adocao })
           if ((ad as any).etapa === 'adotado') setAdotante(`Adotado por: ${nome}`)
           else if ((ad as any).etapa === 'em_processo_adocao') setAdotante(`Em processo de adoção com: ${nome}`)
         }
@@ -65,7 +70,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
     })()
     return () => { ativo = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animalId])
+  }, [animalId, recarga])
 
   return createPortal(
     <div className="modal-fundo aberto" onClick={(e) => { if (e.target === e.currentTarget) aoFechar() }}>
@@ -75,7 +80,15 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
           <button className="modal-fechar" onClick={aoFechar}>✕</button>
         </div>
 
-        {adotante && <div className="info-adotante" style={{ marginBottom: 14 }}>🏠 {adotante}</div>}
+        {adotante && (
+          <div className="info-adotante" style={{ marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+            <span>🏠 {adotante}</span>
+            {vinculo && <button type="button" className="btn ghost small" onClick={() => setEditandoVinculo(true)}>✏️ Editar / remover vínculo</button>}
+          </div>
+        )}
+        {editandoVinculo && vinculo && (
+          <VinculoAdocaoModal vinculo={vinculo} aoFechar={() => setEditandoVinculo(false)} aoConcluir={() => setRecarga((r) => r + 1)} />
+        )}
 
         {!a && !erro && <p>Carregando...</p>}
         {erro && <p className="erro-form">{erro}</p>}

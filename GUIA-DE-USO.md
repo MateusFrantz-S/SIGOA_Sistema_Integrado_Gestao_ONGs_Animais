@@ -55,6 +55,7 @@ Abra o link do e-mail (vale 7 dias e só funciona uma vez), escolha seu nome, us
 - Animal em tratamento aparece em **Em tratamento clínico** nas Adoções.
 - Ao concluir o tratamento, ele vai para **Em processo de adoção** (se tiver adotante) ou **Aguardando adoção**.
 - Use **Vincular adotante** para ligar uma pessoa ao animal, mesmo durante o tratamento.
+- **Animal devolvido ou adotante errado?** Abra o cadastro do animal (clique no card) ou o cadastro da pessoa (em Pessoas) e clique em **✏️ Editar / remover vínculo**. Você pode trocar o adotante, corrigir a data da adoção ou **remover o vínculo** (devolução): o animal volta para *Aguardando adoção* (ou *Em tratamento clínico*, se houver tratamento aberto), os lembretes de castração pendentes são apagados e a pessoa continua cadastrada.
 - Ao mover um animal **não castrado** para **Adotado**, o sistema envia um e-mail ao adotante e à gestão avisando o mês da castração, com botões para adicionar o lembrete ao Google Agenda ou ao Outlook. Depois, o sistema envia o mesmo e-mail **2 semanas antes** e **no dia** da castração prevista. Cada aviso é enviado uma vez só, e os avisos param quando o animal é marcado como castrado.
 
 ## 6. Administrador e usuários

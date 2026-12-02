@@ -14,15 +14,15 @@ export default async function PessoasPage() {
 
   // Animais ligados a cada pessoa (consultas simples, sem relacionamentos aninhados)
   const { data: adocoes } = await supabase
-    .from('adocoes').select('animal_id, pessoa_id, etapa').not('pessoa_id', 'is', null)
+    .from('adocoes').select('id, animal_id, pessoa_id, etapa, data_adocao').not('pessoa_id', 'is', null)
   const { data: animais } = await supabase.from('animais').select('id, nome, especie')
   const animalPorId = new Map<string, any>(((animais ?? []) as any[]).map((a): [string, any] => [a.id, a]))
 
-  const animaisPorPessoa: Record<string, { nome: string; especie: string; etapa: string }[]> = {}
+  const animaisPorPessoa: Record<string, { nome: string; especie: string; etapa: string; animalId: string; adocaoId: string; dataAdocao: string | null }[]> = {}
   for (const ad of (adocoes ?? []) as any[]) {
     const a = animalPorId.get(ad.animal_id)
     if (!a) continue
-    ;(animaisPorPessoa[ad.pessoa_id] ??= []).push({ nome: a.nome, especie: a.especie, etapa: ad.etapa })
+    ;(animaisPorPessoa[ad.pessoa_id] ??= []).push({ nome: a.nome, especie: a.especie, etapa: ad.etapa, animalId: a.id, adocaoId: ad.id, dataAdocao: ad.data_adocao ?? null })
   }
 
   return <PessoasLista pessoas={(pessoas ?? []) as any[]} cargos={(cargos ?? []) as any[]} animaisPorPessoa={animaisPorPessoa} />

@@ -14,11 +14,12 @@ import NovaPessoaForm from './NovaPessoaForm'
 import EditarPessoaButton from './EditarPessoaButton'
 import Paginacao from './Paginacao'
 import { useTamanhoPaginaTabela } from './useTamanhoPagina'
+import VinculoAdocaoModal, { VinculoInfo } from './VinculoAdocaoModal'
 import { normalizar } from '@/utils/animais'
 
 const corCargo: Record<string, string> = { Adotante: 'pink', Fornecedor: 'orange' }
 type Cargo = { id: string; nome: string }
-type AnimalDaPessoa = { nome: string; especie: string; etapa: string }
+type AnimalDaPessoa = { nome: string; especie: string; etapa: string; animalId: string; adocaoId: string; dataAdocao: string | null }
 const ROTULO_ETAPA: Record<string, { texto: string; cor: string }> = {
   adotado: { texto: 'Adotado', cor: 'cyan' },
   em_processo_adocao: { texto: 'Em processo de adoção', cor: 'yellow' },
@@ -35,6 +36,7 @@ export default function PessoasLista({ pessoas, cargos, animaisPorPessoa }: { pe
   const [cadastrando, setCadastrando] = useState(false)
   const [detalheId, setDetalheId] = useState<string | null>(null)
   const [abertos, setAbertos] = useState<Record<string, boolean>>({})
+  const [vinculo, setVinculo] = useState<VinculoInfo | null>(null)
   const porPagina = useTamanhoPaginaTabela()
 
   const filtradas = useMemo(() => pessoas.filter((p) => {
@@ -157,6 +159,8 @@ export default function PessoasLista({ pessoas, cargos, animaisPorPessoa }: { pe
         document.body
       )}
 
+      {vinculo && <VinculoAdocaoModal vinculo={vinculo} aoFechar={() => setVinculo(null)} />}
+
       {detalhePessoa && createPortal(
         <div className="modal-fundo aberto" onClick={(e) => { if (e.target === e.currentTarget) setDetalheId(null) }}>
           <div className="modal largo">
@@ -179,9 +183,15 @@ export default function PessoasLista({ pessoas, cargos, animaisPorPessoa }: { pe
 
             <div className="section-title" style={{ marginTop: 12 }}>Animais</div>
             {(animaisPorPessoa[detalhePessoa.id] ?? []).length > 0 ? (
-              <div className="badge-row" style={{ marginTop: 0, marginBottom: 16 }}>
-                {(animaisPorPessoa[detalhePessoa.id] ?? []).map((x, i) => (
-                  <span key={i} className={`badge ${ROTULO_ETAPA[x.etapa]?.cor || 'purple'}`}>🐾 {x.nome} — {ROTULO_ETAPA[x.etapa]?.texto || x.etapa}</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+                {(animaisPorPessoa[detalhePessoa.id] ?? []).map((x) => (
+                  <div key={x.adocaoId} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                    <span className={`badge ${ROTULO_ETAPA[x.etapa]?.cor || 'purple'}`}>🐾 {x.nome} — {ROTULO_ETAPA[x.etapa]?.texto || x.etapa}</span>
+                    <button type="button" className="btn ghost small"
+                      onClick={() => setVinculo({ adocaoId: x.adocaoId, animalId: x.animalId, animalNome: x.nome, pessoaId: detalhePessoa.id, pessoaNome: detalhePessoa.nome, etapa: x.etapa, dataAdocao: x.dataAdocao })}>
+                      ✏️ Editar / remover vínculo
+                    </button>
+                  </div>
                 ))}
               </div>
             ) : <p style={{ marginBottom: 16 }}>Nenhum animal vinculado a esta pessoa.</p>}
