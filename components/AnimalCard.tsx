@@ -33,7 +33,7 @@ export default function AnimalCard({
   const botaoEditar = (
     <EditarAnimalButton
       animal={{
-        id: a.id, nome: a.nome, especie: a.especie, raca: a.raca, cor: a.cor,
+        id: a.id, nome: a.nome, especie: a.especie, raca: a.raca, cor: a.cor, sexo: a.sexo,
         data_nascimento_estimada: a.data_nascimento_estimada, data_resgate: a.data_resgate,
         local_resgate: a.local_resgate, descricao: a.descricao, castrado: a.castrado,
         data_castracao_prevista: a.data_castracao_prevista, data_castracao_realizada: a.data_castracao_realizada,
@@ -63,6 +63,7 @@ export default function AnimalCard({
         <p className="desc">{a.descricao}</p>
         {adotante && <p className="desc">🏠 {adotante}</p>}
         <div className="badge-row">
+          {a.sexo && <span className="badge purple">{a.sexo === 'Macho' ? '♂ Macho' : '♀ Fêmea'}</span>}
           {a.raca && <span className="badge purple">{a.raca}</span>}
           <span className={`badge ${a.castrado ? 'green' : 'orange'}`}>{a.castrado ? 'Castrado' : 'Não castrado'}</span>
           {!a.castrado && a.data_castracao_prevista && <span className="badge yellow">Castrar até {br(a.data_castracao_prevista)}</span>}

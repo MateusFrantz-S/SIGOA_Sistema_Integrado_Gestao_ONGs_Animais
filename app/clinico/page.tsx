@@ -14,7 +14,7 @@ export default async function ClinicoPage() {
 
   const { data: tratamentosBrutos } = await supabase
     .from('tratamentos')
-    .select('id, etapa, atualizado_em, animais(id, nome, especie, raca, cor, descricao, castrado, data_nascimento_estimada, data_castracao_prevista, animal_condicoes(tipos_condicao(nome)))')
+    .select('id, etapa, atualizado_em, animais(id, nome, especie, raca, cor, sexo, descricao, castrado, data_nascimento_estimada, data_castracao_prevista, animal_condicoes(tipos_condicao(nome)))')
 
   // Regras do quadro:
   // 1) um animal só aparece UMA vez (se houver mais de um cartão, vale o ativo mais recente);

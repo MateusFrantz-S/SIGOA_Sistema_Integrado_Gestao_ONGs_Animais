@@ -8,7 +8,7 @@ Sistema web para ONGs de resgate de animais cuidarem de cadastros, tratamentos, 
 ## O que o sistema faz
 
 - **Painel geral** com gráficos (animais por raça, espécie, status, castração e adoções por mês)
-- **Cadastro de animais** com fotos (e foto de capa), status, doenças e deficiências, castração e histórico médico; espécie, raça e cor com sugestão ao digitar e emojis; pesquisa, filtros e páginas
+- **Cadastro de animais** com fotos (e foto de capa), status, doenças e deficiências, castração e histórico médico; sexo (macho/fêmea); espécie, raça e cor com sugestão ao digitar e emojis; pesquisa, filtros e páginas
 - **Controle clínico** em quadro de cartões arrastáveis
 - **Adoções** em quadro de cartões arrastáveis, com adotante vinculado
 - **Pessoas** com um ou mais cargos (adotante, fornecedor...) e os animais de cada uma

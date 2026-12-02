@@ -35,10 +35,10 @@ export const FAIXAS_IDADE = [
 ]
 
 export type FiltrosAnimal = {
-  busca: string; especie: string; raca: string; cor: string
+  busca: string; especie: string; raca: string; cor: string; sexo: string
   castrado: string; doenca: string; idade: string; status: string
 }
-export const FILTROS_VAZIOS: FiltrosAnimal = { busca: '', especie: '', raca: '', cor: '', castrado: '', doenca: '', idade: '', status: '' }
+export const FILTROS_VAZIOS: FiltrosAnimal = { busca: '', especie: '', raca: '', cor: '', sexo: '', castrado: '', doenca: '', idade: '', status: '' }
 
 export function filtrosAtivos(f: FiltrosAnimal): boolean {
   return Object.values(f).some((v) => v !== '')
@@ -50,7 +50,7 @@ export { normalizar }
 /** Diz se o animal passa pelos filtros. "etapa" só é usada no filtro de status. */
 export function passaFiltro(a: any, f: FiltrosAnimal, etapa?: string): boolean {
   if (f.busca) {
-    const alvo = normalizar([a.nome, a.raca, a.cor, a.descricao, a.especie].join(' '))
+    const alvo = normalizar([a.nome, a.raca, a.cor, a.descricao, a.especie, a.sexo].join(' '))
     if (!normalizar(f.busca).split(/\s+/).every((p) => alvo.includes(p))) return false
   }
   if (f.especie && a.especie !== f.especie) return false
@@ -58,6 +58,7 @@ export function passaFiltro(a: any, f: FiltrosAnimal, etapa?: string): boolean {
     if (f.raca === '__sem') { if (a.raca) return false } else if ((a.raca ?? '') !== f.raca) return false
   }
   if (f.cor && (a.cor ?? '') !== f.cor) return false
+  if (f.sexo && (a.sexo ?? '') !== f.sexo) return false
   if (f.castrado === 'sim' && !a.castrado) return false
   if (f.castrado === 'nao' && a.castrado) return false
   if (f.doenca) {

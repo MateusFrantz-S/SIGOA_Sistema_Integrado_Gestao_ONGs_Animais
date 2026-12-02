@@ -38,6 +38,9 @@ export default function FiltrosAnimalBar({
         <option value="">Cor: todas</option>
         {cores.map((c) => <option key={c} value={c}>{c}</option>)}
       </select>
+      <select value={filtros.sexo} onChange={(e) => set('sexo', e.target.value)} aria-label="Sexo">
+        <option value="">Sexo: todos</option><option value="Macho">Machos</option><option value="Fêmea">Fêmeas</option>
+      </select>
       <select value={filtros.castrado} onChange={(e) => set('castrado', e.target.value)} aria-label="Castração">
         <option value="">Castração: todos</option><option value="sim">Castrados</option><option value="nao">Não castrados</option>
       </select>

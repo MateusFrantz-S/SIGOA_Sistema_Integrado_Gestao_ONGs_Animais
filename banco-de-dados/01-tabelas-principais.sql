@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS animais (
     especie                   TEXT NOT NULL,
     raca                      TEXT,
     cor                       TEXT,
+    sexo                      TEXT CHECK (sexo IN ('Macho', 'Fêmea')),
     data_nascimento_estimada  DATE,
     data_resgate              DATE NOT NULL,
     local_resgate             TEXT,
@@ -75,6 +76,11 @@ CREATE TABLE IF NOT EXISTS animais (
 CREATE INDEX IF NOT EXISTS idx_animais_nome     ON animais (nome);
 CREATE INDEX IF NOT EXISTS idx_animais_especie  ON animais (especie);
 CREATE INDEX IF NOT EXISTS idx_animais_castrado ON animais (castrado);
+
+-- Sexo do animal (Macho ou Fêmea). Para bancos que já existiam antes desta coluna:
+ALTER TABLE animais ADD COLUMN IF NOT EXISTS sexo TEXT;
+ALTER TABLE animais DROP CONSTRAINT IF EXISTS animais_sexo_check;
+ALTER TABLE animais ADD CONSTRAINT animais_sexo_check CHECK (sexo IN ('Macho', 'Fêmea'));
 
 
 -- ---------------------------------------------------------------------------

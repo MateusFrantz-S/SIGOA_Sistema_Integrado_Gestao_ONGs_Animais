@@ -86,6 +86,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
               <div><span>Espécie</span>{a.especie}</div>
               <div><span>Raça</span>{a.raca || '—'}</div>
               <div><span>Cor</span>{a.cor || '—'}</div>
+              <div><span>Sexo</span>{a.sexo === 'Macho' ? '♂ Macho' : a.sexo === 'Fêmea' ? '♀ Fêmea' : '—'}</div>
               <div><span>Nascimento (estimado)</span>{br(a.data_nascimento_estimada)}</div>
               <div><span>Data do resgate</span>{br(a.data_resgate)}</div>
               <div><span>Local do resgate</span>{a.local_resgate || '—'}</div>
@@ -125,7 +126,7 @@ export default function AnimalDetalheModal({ animalId, aoFechar }: { animalId: s
             <div style={{ marginTop: 18 }}>
               <EditarAnimalButton
                 animal={{
-                  id: a.id, nome: a.nome, especie: a.especie, raca: a.raca, cor: a.cor,
+                  id: a.id, nome: a.nome, especie: a.especie, raca: a.raca, cor: a.cor, sexo: a.sexo,
                   data_nascimento_estimada: a.data_nascimento_estimada, data_resgate: a.data_resgate,
                   local_resgate: a.local_resgate, descricao: a.descricao, castrado: a.castrado,
                   data_castracao_prevista: a.data_castracao_prevista, data_castracao_realizada: a.data_castracao_realizada,

@@ -24,7 +24,7 @@ import { hojeISO, minimoISO, somarAnos, validarData } from '@/utils/datas'
 export type Tipo = { id: string; nome: string; categoria: string; especie_restricao: string | null; usa_status: boolean }
 export type StatusOpcao = { id: string; nome: string }
 export type AnimalEdit = {
-  id: string; nome: string; especie: string; raca: string | null; cor: string | null
+  id: string; nome: string; especie: string; raca: string | null; cor: string | null; sexo?: string | null
   data_nascimento_estimada: string | null; data_resgate: string; local_resgate: string | null
   descricao: string | null; castrado: boolean
   data_castracao_prevista: string | null; data_castracao_realizada: string | null
@@ -51,7 +51,7 @@ export default function NovoAnimalForm({
 
   const [form, setForm] = useState({
     nome: animal?.nome ?? '', especie: animal?.especie ?? 'Gato', raca: animal?.raca ?? '',
-    cor: animal?.cor ?? '', data_nascimento_estimada: animal?.data_nascimento_estimada ?? '',
+    cor: animal?.cor ?? '', sexo: animal?.sexo ?? '', data_nascimento_estimada: animal?.data_nascimento_estimada ?? '',
     data_resgate: animal?.data_resgate ?? '', local_resgate: animal?.local_resgate ?? '',
     descricao: animal?.descricao ?? '', castrado: animal?.castrado ?? false,
     data_castracao_realizada: animal?.data_castracao_realizada ?? '',
@@ -136,7 +136,7 @@ export default function NovoAnimalForm({
     const especieFinal = (await cadastrar('especie', form.especie)) || form.especie
 
     const dados = {
-      nome: form.nome, especie: especieFinal, raca: racaFinal || null, cor: corFinal || null,
+      nome: form.nome, especie: especieFinal, raca: racaFinal || null, cor: corFinal || null, sexo: form.sexo || null,
       data_nascimento_estimada: form.data_nascimento_estimada || null,
       data_resgate: form.data_resgate, local_resgate: form.local_resgate || null,
       descricao: form.descricao || null, castrado: form.castrado,
@@ -184,7 +184,7 @@ export default function NovoAnimalForm({
 
     setSalvando(false)
     if (!editando) {
-      setForm({ nome: '', especie: 'Gato', raca: '', cor: '', data_nascimento_estimada: '', data_resgate: '', local_resgate: '', descricao: '', castrado: false, data_castracao_realizada: '' })
+      setForm({ nome: '', especie: 'Gato', raca: '', cor: '', sexo: '', data_nascimento_estimada: '', data_resgate: '', local_resgate: '', descricao: '', castrado: false, data_castracao_realizada: '' })
       setCondicoes([]); setPrevista(calcularDataCastracao(null)); setPrevistaManual(false)
       setRascunhoHistorico([]); setChaveHistorico((k) => k + 1)
       setRascunhoFotos([]); setCapaFotos(null); setChaveFotos((k) => k + 1)
@@ -224,6 +224,13 @@ export default function NovoAnimalForm({
         <div className="field"><label>Cor</label>
           <CampoAutocompletar valor={form.cor} aoMudar={(v) => campo('cor', v)} opcoes={listas.cor} nomeItem="cor" placeholder="Digite para buscar ou cadastrar (ex: Preto e branco)"
             aoCadastrar={(n) => cadastrar('cor', n)} />
+        </div>
+        <div className="field"><label>Sexo</label>
+          <select value={form.sexo} onChange={(e) => campo('sexo', e.target.value)}>
+            <option value="">Não informado</option>
+            <option value="Macho">♂ Macho</option>
+            <option value="Fêmea">♀ Fêmea</option>
+          </select>
         </div>
         <div className="field"><label>Data de nascimento estimada</label><input type="date" min={minimo} max={hoje} value={form.data_nascimento_estimada} onChange={(e) => campo('data_nascimento_estimada', e.target.value)} /></div>
         <div className="field"><label>Data do resgate *</label><input type="date" min={form.data_nascimento_estimada || minimo} max={hoje} value={form.data_resgate} onChange={(e) => campo('data_resgate', e.target.value)} /></div>

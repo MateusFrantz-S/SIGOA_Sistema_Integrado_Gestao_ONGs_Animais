@@ -32,7 +32,7 @@ Abra o link do e-mail (vale 7 dias e só funciona uma vez), escolha seu nome, us
 
 ## 3. Cadastrar um animal
 1. Vá em **Cadastro de animal** e clique em **+ Cadastrar animal** (canto superior direito).
-2. Preencha nome, espécie, raça, cor, datas e local do resgate. Em **espécie, raça e cor**, comece a digitar e escolha a sugestão (o sistema sugere o nome mais parecido). Se não existir, para raça e cor clique em **➕ Cadastrar**; para espécie use o botão **+ Nova espécie**. Não são aceitas datas no futuro nem anteriores a 30 anos.
+2. Preencha nome, espécie, raça, cor, **sexo (macho ou fêmea)**, datas e local do resgate. Em **espécie, raça e cor**, comece a digitar e escolha a sugestão (o sistema sugere o nome mais parecido). Se não existir, para raça e cor clique em **➕ Cadastrar**; para espécie use o botão **+ Nova espécie**. Não são aceitas datas no futuro nem anteriores a 30 anos.
 3. **Castração**: se o animal não for castrado, o sistema calcula e preenche a data prevista sozinho.
 4. Em **Doenças / deficiências**, adicione quantas precisar. Se o tipo não existir, use **Criar novo tipo**.
 5. Em **Fotos**, clique em **Adicionar fotos** e escolha uma ou mais imagens (JPG, PNG, WEBP ou GIF; **só fotos, não há vídeos**). Elas são enviadas quando você salva. Clique em **⭐ Capa** na foto que deve aparecer no card no lugar do emoji (sem escolha, vale a primeira; sem foto, aparece o emoji do animal).
@@ -41,7 +41,7 @@ Abra o link do e-mail (vale 7 dias e só funciona uma vez), escolha seu nome, us
 
 ## 4. Lista de animais: status, pesquisa, filtros e páginas
 - No topo de cada card aparece o **status** do animal: *Disponível para adoção*, *Em tratamento clínico*, *Em processo de adoção* ou *Adotado*.
-- Use a **barra de pesquisa** (nome, raça, cor...) e os **filtros**: espécie, raça, cor, castrado ou não, doença/deficiência, idade e status. **Limpar filtros** volta tudo.
+- Use a **barra de pesquisa** (nome, raça, cor...) e os **filtros**: espécie, raça, cor, sexo, castrado ou não, doença/deficiência, idade e status. **Limpar filtros** volta tudo.
 - Os animais aparecem em **páginas** (8 por página, os mais recentes primeiro; os mais antigos ficam nas páginas seguintes). Use **Anterior** e **Próxima**.
 - Os quadros de **Controle clínico** e **Adoções** também têm pesquisa e filtros.
 
